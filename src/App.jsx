@@ -1,6 +1,8 @@
 const { useState, useEffect, useMemo, useRef } = React;
 const {
   SUPPORT_TYPES,
+  GROUPS,
+  groupOf,
   PAYMENT_METHODS,
   FALLBACK_AFN_RATE,
   getTodayISO,
@@ -200,12 +202,13 @@ function App() {
   const stats = useMemo(() => {
     const sum = (list) => list.reduce((acc, e) => acc + e.amount, 0);
     const monthTotal = sum(monthlyEntries);
-    const family = monthlyEntries.filter((e) => e.type === 'Rent' || e.type === 'Other support');
-    const office = monthlyEntries.filter((e) => e.type !== 'Rent' && e.type !== 'Other support');
+    const groupTotals = {};
+    GROUPS.forEach((g) => {
+      groupTotals[g] = sum(monthlyEntries.filter((e) => groupOf(e.type) === g));
+    });
     return {
       monthTotal,
-      rentTotal: sum(family),
-      otherTotal: sum(office),
+      groupTotals,
       monthCount: monthlyEntries.length,
       allTimeTotal: sum(entries),
       allTimeCount: entries.length,
@@ -216,7 +219,7 @@ function App() {
     const q = searchQuery.trim().toLowerCase();
     return entries
       .filter((e) => e.date.startsWith(monthPrefix))
-      .filter((e) => (filterType === 'All' ? true : e.type === filterType))
+      .filter((e) => (filterType === 'All' ? true : filterType.startsWith('group:') ? groupOf(e.type) === filterType.slice(6) : e.type === filterType))
       .filter((e) => {
         if (filterRecurring === 'Monthly') return e.isRecurring;
         if (filterRecurring === 'One-time') return !e.isRecurring;
@@ -443,7 +446,7 @@ function App() {
         )}
 
         {/* Summary Cards */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-900 rounded-2xl p-5 shadow-sm">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Sent in {MONTHS[selectedMonth]}
@@ -456,25 +459,17 @@ function App() {
             </span>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Family (sister's rent + support)</span>
-            <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {formatCurrency(stats.rentTotal)}
+          {GROUPS.map((g) => (
+            <div key={g} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{g}</span>
+              <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                {formatCurrency(stats.groupTotals[g])}
+              </div>
+              <span className="mt-1 inline-block text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                ≈ {formatAFN(stats.groupTotals[g] * afnRate)} this month
+              </span>
             </div>
-            <span className="mt-1 inline-block text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-              ≈ {formatAFN(stats.rentTotal * afnRate)} this month
-            </span>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Office and staff</span>
-            <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {formatCurrency(stats.otherTotal)}
-            </div>
-            <span className="mt-1 inline-block text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-              ≈ {formatAFN(stats.otherTotal * afnRate)} this month
-            </span>
-          </div>
+          ))}
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Sent all time</span>
@@ -497,7 +492,7 @@ function App() {
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
-              Spending by type
+              Spending by category
             </h3>
             <CategoryDonutChart
               expenses={chartEntries}
@@ -549,11 +544,16 @@ function App() {
                 onChange={(e) => setFilterType(e.target.value)}
                 className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="All">All Types</option>
-                {SUPPORT_TYPES.map((t) => (
-                  <option key={t.name} value={t.name}>
-                    {t.name}
-                  </option>
+                <option value="All">All Groups</option>
+                {GROUPS.map((g) => (
+                  <optgroup key={g} label={g}>
+                    <option value={'group:' + g}>All {g}</option>
+                    {SUPPORT_TYPES.filter((t) => t.name.startsWith(g + ' - ')).map((t) => (
+                      <option key={t.name} value={t.name}>
+                        {t.name.slice(g.length + 3)}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
 
@@ -678,3 +678,4 @@ function App() {
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(<App />);
+
