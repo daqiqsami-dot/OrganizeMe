@@ -370,84 +370,9 @@ function App() {
         </section>
 
         {/* Converter + Quick actions */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <section className="grid grid-cols-1 max-w-xl gap-4">
           <CurrencyConverter rate={afnRate} rateUpdatedAt={rateUpdatedAt} rateLive={rateLive} />
 
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Quick actions</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Log this month's payments in one tap, or copy last month's monthly payments into {MONTHS[selectedMonth]}.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  openQuickLog({
-                    title: "Sister's rent",
-                    type: 'Rent',
-                    paymentMethod: 'Money Transfer',
-                    isRecurring: true,
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-colors"
-              >
-                <Icons.Home className="w-4 h-4" />
-                Log Rent Payment
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  openQuickLog({
-                    title: 'Family support',
-                    type: 'Other support',
-                    paymentMethod: 'Money Transfer',
-                    isRecurring: false,
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors"
-              >
-                <Icons.Heart className="w-4 h-4" />
-                Log Other Support
-              </button>
-              {[
-                ['Office rent', 'Office rent'],
-                ['Office wifi', 'Office wifi'],
-                ['Office electricity', 'Office electricity'],
-                ['Staff payroll', 'Staff payroll'],
-              ].map(([label, t]) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() =>
-                    openQuickLog({
-                      title: label,
-                      type: t,
-                      paymentMethod: 'Money Transfer',
-                      isRecurring: true,
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-sm transition-colors"
-                >
-                  <Icons.Plus className="w-4 h-4" />
-                  Log {label}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={handleRepeatLastMonth}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-              >
-                <Icons.Copy className="w-4 h-4" />
-                Repeat Last Month
-              </button>
-            </div>
-            {repeatNotice && (
-              <p className="mt-3 text-xs font-medium text-indigo-600 dark:text-indigo-400">{repeatNotice}</p>
-            )}
-            <p className="mt-4 text-[11px] text-slate-400 dark:text-slate-500">
-              Amounts are logged in US dollars; the afghani estimate uses the current rate shown in the converter.
-            </p>
-          </div>
         </section>
 
         {/* Charts */}
