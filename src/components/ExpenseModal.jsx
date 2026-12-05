@@ -11,6 +11,11 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
   const [isRecurring, setIsRecurring] = React.useState(false);
   const [notes, setNotes] = React.useState('');
   const [error, setError] = React.useState('');
+  const [receiptFile, setReceiptFile] = React.useState(null);
+  const [receiptPreview, setReceiptPreview] = React.useState(null);
+  const [removeReceipt, setRemoveReceipt] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const MAX_RECEIPT = 15 * 1024 * 1024;
 
   React.useEffect(() => {
     if (isOpen) {
@@ -33,6 +38,10 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
         setNotes(p.notes || '');
       }
       setError('');
+      setReceiptFile(null);
+      setReceiptPreview(null);
+      setRemoveReceipt(false);
+      setBusy(false);
     }
   }, [isOpen, editingExpense, prefill]);
 
@@ -41,7 +50,27 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
   const parsedAmount = parseFloat(amount);
   const afnPreview = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount * afnRate : null;
 
-  const handleSubmit = (e) => {
+  const handlePick = (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!(f.type.startsWith('image/') || f.type === 'application/pdf')) {
+      setError('Receipts must be a photo or a PDF.');
+      return;
+    }
+    if (f.size > MAX_RECEIPT) {
+      setError('That file is over 15 MB. Pick a smaller one.');
+      return;
+    }
+    setError('');
+    setReceiptFile(f);
+    setRemoveReceipt(false);
+    setReceiptPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
+  };
+
+  const hasExisting = Boolean(editingExpense && editingExpense.receiptPath) && !removeReceipt;
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError('Please enter a valid positive amount in USD.');
@@ -51,7 +80,8 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
       setError('Please enter a title, e.g. "Sister\'s rent".');
       return;
     }
-    onSave({
+    setBusy(true);
+    await onSave({
       id: editingExpense ? editingExpense.id : `exp-${Date.now()}`,
       amount: Math.round(parsedAmount * 100) / 100,
       title: title.trim(),
@@ -62,7 +92,11 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
       notes: notes.trim(),
       afnRate,
       createdAt: editingExpense ? editingExpense.createdAt : Date.now(),
+      receiptPath: editingExpense ? editingExpense.receiptPath || null : null,
+      receiptFile,
+      removeReceipt,
     });
+    setBusy(false);
     onClose();
   };
 
@@ -212,6 +246,36 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+              Receipt (optional)
+            </label>
+            {receiptFile ? (
+              <div className="flex items-center gap-3 p-2 rounded-lg border border-slate-300 dark:border-slate-700">
+                {receiptPreview ? (
+                  <img src={receiptPreview} alt="Receipt preview" className="w-14 h-14 object-cover rounded-md" />
+                ) : (
+                  <div className="w-14 h-14 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-semibold text-slate-500">PDF</div>
+                )}
+                <div className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300 truncate">{receiptFile.name}</div>
+                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="text-xs text-rose-600 hover:underline">Remove</button>
+              </div>
+            ) : hasExisting ? (
+              <div className="flex items-center justify-between p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                <span>Receipt attached</span>
+                <span className="flex gap-3">
+                  <label className="text-indigo-600 hover:underline cursor-pointer">Replace<input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" /></label>
+                  <button type="button" onClick={() => setRemoveReceipt(true)} className="text-rose-600 hover:underline">Remove</button>
+                </span>
+              </div>
+            ) : (
+              <label className="flex items-center justify-center gap-2 px-3 py-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+                <span>📎 Add receipt photo</span>
+                <input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" />
+              </label>
+            )}
+          </div>
+
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
@@ -222,9 +286,10 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             </button>
             <button
               type="submit"
+              disabled={busy}
               className="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
             >
-              {editingExpense ? 'Save Changes' : 'Add Entry'}
+              {busy ? 'Saving...' : editingExpense ? 'Save Changes' : 'Add Entry'}
             </button>
           </div>
         </form>
@@ -232,4 +297,5 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
     </div>
   );
 };
+
 
