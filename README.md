@@ -1,13 +1,15 @@
-# OrganizeMe — Personal Expense Tracker
+# OrganizeMe — Afghanistan Support Tracker
 
-A clean, responsive personal expense-tracking web application built with **React 18** and **Tailwind CSS**, persisting all data locally in `localStorage`.
+A clean, responsive web app for tracking money sent to family in Afghanistan, built with **React 18** and **Tailwind CSS**, persisting all data locally in `localStorage`.
 
 ## Features
-- **Quick Expense Entry:** Log expenses with Amount, Title/Merchant, Category, Date, Payment Method, Recurring toggle, and optional Notes.
-- **Dashboard & Charts:** Summary cards for Monthly Total, Today's Total, Largest Category, and Recurring Expenses, plus interactive Category Donut and Daily Trend Bar charts.
-- **Budget Guardrail:** Set an optional monthly spending limit with a color-coded progress bar (green → yellow → red).
-- **Expense Ledger:** Searchable, filterable table (by Category, Payment Method, Recurring status) with instant edit/delete.
-- **Data Portability:** Export expenses to CSV or import from CSV, plus a "Clear Sample Data" button and Dark/Light mode toggle.
+- **Support Payments:** Log money sent to Afghanistan in USD with Title, Type (Rent / Other support), Date, Sent-via method, Monthly toggle, and Notes. Each entry shows a live afghani (AFN) estimate.
+- **USD ⇄ AFN Converter:** Built-in two-way converter using a live exchange rate (cached, with an offline fallback rate).
+- **Monthly View:** Month/year navigation with summary cards for the month's total, rent, other support, and all-time totals — each with AFN estimates.
+- **Quick Actions:** One-tap "Log Rent Payment" and "Log Other Support", plus "Repeat Last Month" to copy monthly payments forward.
+- **Charts:** Rent vs Other Support donut and daily sending trend.
+- **Support Ledger:** Searchable, filterable table with instant edit/delete.
+- **Data Portability:** Export/import CSV, plus dark/light mode.
 
 ## Running Locally
 Start a local static server from the project root:
