@@ -105,12 +105,16 @@ window.OrganizeMe.CategoryDonutChart = function ({ expenses, categories, formatC
 window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, formatCurrency }) {
   const [hoveredDay, setHoveredDay] = React.useState(null);
 
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const allMonths = !Number.isInteger(month) || month < 0 || month > 11;
+  const daysInMonth = allMonths ? 12 : new Date(year, month + 1, 0).getDate();
   const dailyTotals = Array.from({ length: daysInMonth }, (_, idx) => {
     const dayNum = idx + 1;
-    const dayStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+    const dayStr = allMonths
+      ? `${MONTH_SHORT[idx]} ${year}`
+      : `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
     const total = expenses
-      .filter((e) => e.date === dayStr)
+      .filter((e) => (allMonths ? e.date.startsWith(`${year}-${String(idx + 1).padStart(2, '0')}`) : e.date === dayStr))
       .reduce((acc, e) => acc + e.amount, 0);
     return { day: dayNum, date: dayStr, total };
   });
@@ -121,7 +125,7 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
   if (!hasAny) {
     return (
       <div className="flex flex-col items-center justify-center h-64 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        No daily spending data for this month.
+        No spending data for this {allMonths ? 'year' : 'month'}.
       </div>
     );
   }
@@ -136,7 +140,7 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
             {active.date}: {formatCurrency(active.total)}
           </span>
         ) : (
-          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hover a bar to inspect daily total</span>
+          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hover a bar to inspect {allMonths ? 'monthly' : 'daily'} total</span>
         )}
       </div>
 
@@ -167,9 +171,19 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
       </div>
 
       <div className="flex justify-between font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant pt-gutter-xs px-gutter-xs tabular-nums">
-        <span>1</span>
-        <span>{Math.floor(daysInMonth / 2)}</span>
-        <span>{daysInMonth}</span>
+        {allMonths ? (
+          <>
+            <span>Jan</span>
+            <span>Jun</span>
+            <span>Dec</span>
+          </>
+        ) : (
+          <>
+            <span>1</span>
+            <span>{Math.floor(daysInMonth / 2)}</span>
+            <span>{daysInMonth}</span>
+          </>
+        )}
       </div>
     </div>
   );
