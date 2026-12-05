@@ -13,11 +13,12 @@ window.OrganizeMe.SUPPORT_TYPES = [
   { name: 'Staff Bonuses - Office Staff', color: '#2AA79B', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
   { name: 'Condo - Mortgage', color: '#466460', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
   { name: 'Condo - Renovations', color: '#6B8580', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
+  { name: 'Engagement - Mehran', color: '#BE185D', bg: 'bg-[#FCE1EC] text-[#6B0F3A] dark:bg-[#5A1A3A] dark:text-[#FCE1EC]' },
   { name: 'Charity - Poor Families', color: '#D97706', bg: 'bg-[#FDE8C8] text-[#6B4209] dark:bg-[#5A4210] dark:text-[#FDE8C8]' },
 ];
 
 // Groups: the type value is always 'Group - Item'.
-window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Staff Bonuses', 'Condo', 'Charity'];
+window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Staff Bonuses', 'Condo', 'Engagement', 'Charity'];
 window.OrganizeMe.groupOf = (type) => String(type || '').split(' - ')[0];
 
 window.OrganizeMe.GROUP_COLORS = {
@@ -25,6 +26,7 @@ window.OrganizeMe.GROUP_COLORS = {
   Office: '#0F766E',
   'Staff Bonuses': '#2AA79B',
   Condo: '#466460',
+  Engagement: '#BE185D',
   Charity: '#D97706',
 };
 
