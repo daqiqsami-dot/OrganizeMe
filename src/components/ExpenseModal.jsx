@@ -154,7 +154,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
                   <optgroup key={g} label={g}>
                     {SUPPORT_TYPES.filter((t) => t.name.startsWith(g + ' - ')).map((t) => (
                       <option key={t.name} value={t.name}>
-                        {t.name.slice(g.length + 3)}
+                        {t.name}
                       </option>
                     ))}
                   </optgroup>
