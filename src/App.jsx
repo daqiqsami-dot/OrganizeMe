@@ -3,6 +3,7 @@ const {
   SUPPORT_TYPES,
   GROUPS,
   groupOf,
+  GROUP_COLORS,
   PAYMENT_METHODS,
   FALLBACK_AFN_RATE,
   getTodayISO,
@@ -46,13 +47,13 @@ function LoginScreen({ message }) {
     <div className="min-h-screen flex items-center justify-center px-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4"
+        className="w-full max-w-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant rounded-lg p-6 shadow-sm space-y-4"
       >
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">OrganizeMe</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Sign in to see your Afghanistan expenses.</p>
+          <h1 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">OrganizeMe</h1>
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sign in to see your Afghanistan expenses.</p>
         </div>
-        {message && <p className="text-sm text-slate-500 dark:text-slate-400">{message}</p>}
+        {message && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{message}</p>}
         <input
           type="email"
           name="email"
@@ -61,7 +62,7 @@ function LoginScreen({ message }) {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="w-full px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
         />
         <input
           type="password"
@@ -71,13 +72,13 @@ function LoginScreen({ message }) {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="w-full px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
         />
-        {error && <p className="text-sm text-rose-600">{error}</p>}
+        {error && <p className="font-body text-body-md text-light-error dark:text-dark-error">{error}</p>}
         <button
           type="submit"
           disabled={busy}
-          className="w-full px-3.5 py-2 rounded-lg text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm min-h-12 rounded-md font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
         >
           {busy ? 'Signing in...' : 'Sign in'}
         </button>
@@ -144,20 +145,9 @@ function App() {
 
   // Load from the cloud when signed in, and keep fresh (payments logged by Instinct show up on their own).
   useEffect(() => {
-    if (!session) {
-      setEntries([]);
-      return undefined;
-    }
     refreshEntries();
-    const timer = setInterval(refreshEntries, 30000);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') refreshEntries();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    const t = setInterval(refreshEntries, 30000);
+    return () => clearInterval(t);
   }, [session?.user?.id]);
 
   // Refresh the USD -> AFN rate when the cached one is older than 12 hours.
@@ -320,73 +310,99 @@ function App() {
     e.target.value = '';
   };
 
-  const getTypeStyle = (typeName) =>
-    SUPPORT_TYPES.find((t) => t.name === typeName)?.bg || 'bg-slate-200 text-slate-700';
-
   const entryAfn = (e) => e.amount * (e.afnRate || afnRate);
 
+  const getTypeStyle = (typeName) =>
+    SUPPORT_TYPES.find((t) => t.name === typeName)?.bg || 'bg-light-surface-container-high text-light-on-surface-variant dark:bg-dark-surface-container-high dark:text-dark-on-surface-variant';
+
+  const monthYearSelects = (idSuffix) => (
+    <div className="flex items-center gap-gutter-xs bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant rounded-md px-gutter-sm py-gutter-xs">
+      <select
+        aria-label="Select month"
+        id={'month-select-' + idSuffix}
+        value={selectedMonth}
+        onChange={(e) => setSelectedMonth(Number(e.target.value))}
+        className="border-0 bg-transparent py-0 font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-0 cursor-pointer"
+      >
+        {MONTHS.map((m, idx) => (
+          <option key={m} value={idx} className="dark:bg-dark-surface-container-high">
+            {m}
+          </option>
+        ))}
+      </select>
+      <span className="text-light-outline-variant dark:text-dark-outline-variant">|</span>
+      <select
+        aria-label="Select year"
+        id={'year-select-' + idSuffix}
+        value={selectedYear}
+        onChange={(e) => setSelectedYear(Number(e.target.value))}
+        className="border-0 bg-transparent py-0 font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums focus:outline-none focus:ring-0 cursor-pointer"
+      >
+        {availableYears.map((y) => (
+          <option key={y} value={y} className="dark:bg-dark-surface-container-high">
+            {y}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
   if (session === undefined) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading...</div>;
+    return <div className="min-h-screen flex items-center justify-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading...</div>;
   }
   if (!session) {
     return <LoginScreen />;
   }
 
+  const groupChip = (g) => {
+    const active = filterType === 'group:' + g;
+    return (
+      <button
+        key={g}
+        type="button"
+        aria-pressed={active}
+        onClick={() => setFilterType(active ? 'All' : 'group:' + g)}
+        className={`inline-flex items-center px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-colors ${
+          active
+            ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+            : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low'
+        }`}
+      >
+        {g}
+      </button>
+    );
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
+      <header className="sticky top-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-outline-variant/50 dark:border-dark-outline-variant">
+        <div className="max-w-[1200px] mx-auto px-page-margin lg:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div className="flex items-center gap-gutter-sm">
+            <div className="w-10 h-10 rounded-md bg-brand-teal text-light-on-primary flex items-center justify-center shadow-sm shrink-0">
               <Icons.Globe className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none">
+              <h1 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">
                 OrganizeMe
               </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+              <p className="hidden sm:block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Afghanistan Support Tracker
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap justify-end">
-            {/* Month / Year Selector */}
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-              <select
-                aria-label="Select month"
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 px-2 py-1 focus:outline-none cursor-pointer"
-              >
-                {MONTHS.map((m, idx) => (
-                  <option key={m} value={idx} className="dark:bg-slate-900">
-                    {m}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Select year"
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 px-2 py-1 focus:outline-none cursor-pointer"
-              >
-                {availableYears.map((y) => (
-                  <option key={y} value={y} className="dark:bg-slate-900">
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="flex items-center gap-gutter-sm flex-wrap justify-end">
+            {/* Month / Year Selector (desktop inline) */}
+            <div className="hidden md:block">{monthYearSelects('desktop')}</div>
 
             <button
               type="button"
               onClick={() => exportToCSV(entries)}
               title="Export to CSV"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors"
             >
-              <Icons.Download className="w-3.5 h-3.5" />
+              <Icons.Download className="w-4 h-4" />
               Export CSV
             </button>
 
@@ -394,9 +410,9 @@ function App() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               title="Import CSV"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors"
             >
-              <Icons.Upload className="w-3.5 h-3.5" />
+              <Icons.Upload className="w-4 h-4" />
               Import CSV
             </button>
             <input
@@ -411,7 +427,7 @@ function App() {
               type="button"
               onClick={() => sb.auth.signOut()}
               title="Sign out"
-              className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors"
             >
               Sign out
             </button>
@@ -420,121 +436,161 @@ function App() {
               type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label="Toggle dark mode"
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors"
             >
-              {theme === 'dark' ? <Icons.Sun className="w-4 h-4" /> : <Icons.Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Icons.Sun className="w-5 h-5" /> : <Icons.Moon className="w-5 h-5" />}
             </button>
 
             <button
               type="button"
               onClick={() => setQuickOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-colors"
+              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity"
             >
               <Icons.Plus className="w-4 h-4" />
               <span>Add Payment</span>
             </button>
           </div>
         </div>
+
+        {/* Month / Year Selector (mobile strip) */}
+        <div className="md:hidden border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
+          <div className="max-w-[1200px] mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Showing period</span>
+            {monthYearSelects('mobile')}
+          </div>
+        </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-page-margin lg:px-gutter-lg py-gutter-md lg:py-gutter-lg flex flex-col gap-section">
         {syncError && (
-          <div className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-sm px-4 py-2">
+          <div className="rounded-lg border border-light-error-container dark:border-dark-error-container bg-light-error-container/60 dark:bg-dark-error-container/40 text-light-on-error-container dark:text-dark-on-error-container font-body text-body-md px-gutter-md py-gutter-sm">
             {syncError}
           </div>
         )}
 
         {/* Summary Cards */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-900 rounded-2xl p-5 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Sent in {MONTHS[selectedMonth]}
-            </span>
-            <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {formatCurrency(stats.monthTotal)}
+        <section aria-label="Monthly and all-time totals" className="grid grid-cols-2 lg:grid-cols-5 gap-gutter-sm lg:gap-gutter-md items-stretch">
+          <article className="col-span-2 lg:col-span-1 h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 border-light-primary dark:border-dark-primary p-gutter-md shadow-sm flex flex-col justify-between">
+            <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
+              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sent in {MONTHS[selectedMonth].slice(0, 3)}</h2>
+              <span className="font-label text-label-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-sm py-0 rounded-full">
+                {stats.monthCount} sent
+              </span>
+            </header>
+            <div>
+              <p className="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {formatCurrency(stats.monthTotal)}
+              </p>
+              <p className="font-body text-label-md text-light-primary dark:text-dark-primary tabular-nums mt-gutter-xs">
+                ≈ {formatAFN(stats.monthTotal * afnRate)}
+              </p>
             </div>
-            <span className="mt-1 inline-block text-xs text-teal-700 dark:text-teal-300 font-medium tabular-nums">
-              ≈ {formatAFN(stats.monthTotal * afnRate)} · {stats.monthCount} payment{stats.monthCount === 1 ? '' : 's'}
-            </span>
-          </div>
+          </article>
 
           {GROUPS.map((g) => (
-            <div key={g} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{g}</span>
-              <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                {formatCurrency(stats.groupTotals[g])}
+            <article key={g} className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
+              <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
+                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}</h2>
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[g] }} aria-hidden="true"></span>
+              </header>
+              <div>
+                <p className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  {formatCurrency(stats.groupTotals[g])}
+                </p>
+                <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
+                  ≈ {formatAFN(stats.groupTotals[g] * afnRate)} this month
+                </p>
               </div>
-              <span className="mt-1 inline-block text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-                ≈ {formatAFN(stats.groupTotals[g] * afnRate)} this month
-              </span>
-            </div>
+            </article>
           ))}
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Sent all time</span>
-            <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {formatCurrency(stats.allTimeTotal)}
+          <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
+            <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
+              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sent all time</h2>
+              <Icons.Repeat className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
+            </header>
+            <div>
+              <p className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                {formatCurrency(stats.allTimeTotal)}
+              </p>
+              <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
+                {stats.allTimeCount} payment{stats.allTimeCount === 1 ? '' : 's'} recorded
+              </p>
             </div>
-            <span className="mt-1 inline-block text-xs text-slate-400 dark:text-slate-500">
-              {stats.allTimeCount} payment{stats.allTimeCount === 1 ? '' : 's'} recorded
-            </span>
-          </div>
+          </article>
         </section>
 
         {/* Converter */}
-        <section className="grid grid-cols-1 gap-4">
+        <section className="grid grid-cols-1 gap-gutter-md">
           <CurrencyConverter rate={afnRate} rateUpdatedAt={rateUpdatedAt} rateLive={rateLive} />
-
         </section>
 
         {/* Charts */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
-              Spending by category
-            </h3>
+        <section aria-label="Spending analytics" className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+          <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm">
+            <header className="flex items-center justify-between mb-gutter-md">
+              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Spending by category</h2>
+              <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{MONTHS[selectedMonth]} {selectedYear}</span>
+            </header>
             <CategoryDonutChart
               expenses={chartEntries}
               categories={SUPPORT_TYPES}
               formatCurrency={formatCurrency}
             />
-          </div>
+          </article>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
-              Daily Sending Trend
-            </h3>
+          <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm">
+            <header className="flex items-center justify-between mb-gutter-md">
+              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Daily Sending Trend</h2>
+            </header>
             <DailyTrendBarChart
               expenses={monthlyEntries}
               year={selectedYear}
               month={selectedMonth}
               formatCurrency={formatCurrency}
             />
-          </div>
+          </article>
         </section>
 
         {/* Support Ledger */}
-        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                Support Ledger
-              </h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Showing {filteredEntries.length} of {monthlyEntries.length} payments in {MONTHS[selectedMonth]}
-              </span>
+        <section aria-label="Support Ledger" className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-sm overflow-hidden">
+          <div className="p-gutter-md lg:p-gutter-lg border-b border-light-outline-variant/40 dark:border-dark-outline-variant space-y-gutter-md">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Support Ledger</h2>
+                <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Showing {filteredEntries.length} of {monthlyEntries.length} payments in {MONTHS[selectedMonth]}
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Group filter chips */}
+            <div className="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter payments by group">
+              <button
+                type="button"
+                aria-pressed={filterType === 'All'}
+                onClick={() => setFilterType('All')}
+                className={`inline-flex items-center px-gutter-md py-gutter-xs rounded-full font-label text-label-md transition-colors ${
+                  filterType === 'All'
+                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                    : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low'
+                }`}
+              >
+                All
+              </button>
+              {GROUPS.map(groupChip)}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
               <div className="relative">
-                <Icons.Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Icons.Search className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search title or notes..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
               </div>
 
@@ -542,9 +598,9 @@ function App() {
                 aria-label="Filter by type"
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
               >
-                <option value="All">All Groups</option>
+                <option value="All">All Types</option>
                 {GROUPS.map((g) => (
                   <optgroup key={g} label={g}>
                     <option value={'group:' + g}>All {g}</option>
@@ -561,7 +617,7 @@ function App() {
                 aria-label="Filter by frequency"
                 value={filterRecurring}
                 onChange={(e) => setFilterRecurring(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
               >
                 <option value="All">Monthly + One-time</option>
                 <option value="Monthly">Monthly Only</option>
@@ -571,96 +627,151 @@ function App() {
           </div>
 
           {filteredEntries.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="p-12 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               No payments logged for {MONTHS[selectedMonth]} yet. Use "Add Payment" to record the money you send.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <th className="py-3 px-5">Date</th>
-                    <th className="py-3 px-5">Title</th>
-                    <th className="py-3 px-5">Type</th>
-                    <th className="py-3 px-5">Sent via</th>
-                    <th className="py-3 px-5 text-right">Amount</th>
-                    <th className="py-3 px-5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-                  {filteredEntries.map((entry) => (
-                    <tr
-                      key={entry.id}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                    >
-                      <td className="py-3.5 px-5 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                        {entry.date}
-                      </td>
-                      <td className="py-3.5 px-5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {entry.receiptPath && receiptUrls[entry.receiptPath] && (
-                            <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title="Open receipt" aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
-                              <img src={receiptUrls[entry.receiptPath]} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; ev.currentTarget.parentNode.insertAdjacentText('beforeend', '📎'); }} className="w-9 h-9 object-cover rounded-md border border-slate-200 dark:border-slate-700" />
-                            </a>
-                          )}
-                          <span className="font-medium text-slate-900 dark:text-slate-100">{entry.title}</span>
-                          {entry.isRecurring && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                              <Icons.Repeat className="w-2.5 h-2.5" />
-                              Monthly
-                            </span>
-                          )}
-                        </div>
+            <>
+              {/* Mobile ledger cards */}
+              <div className="lg:hidden flex flex-col gap-gutter-sm p-gutter-md">
+                {filteredEntries.map((entry) => (
+                  <article key={entry.id} className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm">
+                    <div className="flex items-start gap-gutter-sm mb-gutter-sm">
+                      {entry.receiptPath && receiptUrls[entry.receiptPath] && (
+                        <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title="Open receipt" aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
+                          <img src={receiptUrls[entry.receiptPath]} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; ev.currentTarget.parentNode.insertAdjacentText('beforeend', '📎'); }} className="w-12 h-12 object-cover rounded border border-light-outline-variant/40" />
+                        </a>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">{entry.title}</h3>
+                        <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                          {entry.date} · {entry.paymentMethod}
+                          {entry.isRecurring && ' · Monthly'}
+                        </p>
                         {entry.notes && (
-                          <div className="text-xs text-slate-400 dark:text-slate-500 truncate max-w-xs mt-0.5">
-                            {entry.notes}
-                          </div>
+                          <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">{entry.notes}</p>
                         )}
-                      </td>
-                      <td className="py-3.5 px-5 whitespace-nowrap">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${getTypeStyle(entry.type)}`}>
-                          {entry.type}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
-                        {entry.paymentMethod}
-                      </td>
-                      <td className="py-3.5 px-5 whitespace-nowrap text-right">
-                        <div className="font-semibold font-mono tabular-nums text-slate-900 dark:text-white">
-                          {formatCurrency(entry.amount)}
-                        </div>
-                        <div className="text-[11px] text-teal-700 dark:text-teal-300 tabular-nums">
-                          ≈ {formatAFN(entryAfn(entry))}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-5 whitespace-nowrap text-right">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            aria-label={`Edit ${entry.title}`}
-                            onClick={() => {
-                              setEditingEntry(entry);
-                              setModalOpen(true);
-                            }}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                          >
-                            <Icons.Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${entry.title}`}
-                            onClick={() => handleDeleteEntry(entry.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                          >
-                            <Icons.Trash className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{formatCurrency(entry.amount)}</p>
+                        <p className="font-body text-label-sm text-light-primary dark:text-dark-primary tabular-nums">≈ {formatAFN(entryAfn(entry))}</p>
+                      </div>
+                    </div>
+                    <footer className="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
+                      <span className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${getTypeStyle(entry.type)}`}>
+                        {entry.type}
+                      </span>
+                      <div className="flex items-center gap-gutter-xs">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${entry.title}`}
+                          onClick={() => {
+                            setEditingEntry(entry);
+                            setModalOpen(true);
+                          }}
+                          className="p-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
+                        >
+                          <Icons.Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${entry.title}`}
+                          onClick={() => handleDeleteEntry(entry.id)}
+                          className="p-gutter-xs rounded text-light-error dark:text-dark-error hover:bg-light-error-container/40 dark:hover:bg-dark-error-container/40 transition-colors"
+                        >
+                          <Icons.Trash className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </footer>
+                  </article>
+                ))}
+              </div>
+
+              {/* Desktop ledger table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-light-outline-variant/40 dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Date</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Title</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Type</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Sent via</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-right">Amount</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-light-outline-variant/30 dark:divide-dark-outline-variant font-body text-body-md">
+                    {filteredEntries.map((entry) => (
+                      <tr key={entry.id} className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors">
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                          {entry.date}
+                        </td>
+                        <td className="py-3.5 px-gutter-lg">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {entry.receiptPath && receiptUrls[entry.receiptPath] && (
+                              <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title="Open receipt" aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
+                                <img src={receiptUrls[entry.receiptPath]} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; ev.currentTarget.parentNode.insertAdjacentText('beforeend', '📎'); }} className="w-9 h-9 object-cover rounded border border-light-outline-variant/40" />
+                              </a>
+                            )}
+                            <span className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{entry.title}</span>
+                            {entry.isRecurring && (
+                              <span className="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">
+                                <Icons.Repeat className="w-2.5 h-2.5" />
+                                Monthly
+                              </span>
+                            )}
+                          </div>
+                          {entry.notes && (
+                            <div className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate max-w-xs mt-0.5">
+                              {entry.notes}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap">
+                          <span className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${getTypeStyle(entry.type)}`}>
+                            {entry.type}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          {entry.paymentMethod}
+                        </td>
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap text-right">
+                          <div className="font-headline text-title-md tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                            {formatCurrency(entry.amount)}
+                          </div>
+                          <div className="font-body text-label-sm text-light-primary dark:text-dark-primary tabular-nums">
+                            ≈ {formatAFN(entryAfn(entry))}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap text-right">
+                          <div className="inline-flex items-center gap-gutter-xs">
+                            <button
+                              type="button"
+                              aria-label={`Edit ${entry.title}`}
+                              onClick={() => {
+                                setEditingEntry(entry);
+                                setModalOpen(true);
+                              }}
+                              className="p-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
+                            >
+                              <Icons.Edit className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${entry.title}`}
+                              onClick={() => handleDeleteEntry(entry.id)}
+                              className="p-gutter-xs rounded text-light-error dark:text-dark-error hover:bg-light-error-container/40 dark:hover:bg-dark-error-container/40 transition-colors"
+                            >
+                              <Icons.Trash className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
       </main>
@@ -689,5 +800,3 @@ function App() {
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(<App />);
-
-
