@@ -2,13 +2,20 @@ window.OrganizeMe = window.OrganizeMe || {};
 
 // Money sent to Afghanistan is tracked by type: family support and office costs.
 window.OrganizeMe.SUPPORT_TYPES = [
-  { name: 'Rent', color: '#0d9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
-  { name: 'Other support', color: '#0284c7', bg: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
-  { name: 'Office rent', color: '#7c3aed', bg: 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300' },
-  { name: 'Office wifi', color: '#d97706', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
-  { name: 'Office electricity', color: '#e11d48', bg: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
-  { name: 'Staff payroll', color: '#4f46e5', bg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' },
+  { name: 'Sister - Rent', color: '#0d9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
+  { name: 'Sister - Food', color: '#14b8a6', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
+  { name: 'Sister - Mehran', color: '#5eead4', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
+  { name: 'Office - Rent', color: '#7c3aed', bg: 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300' },
+  { name: 'Office - Electricity', color: '#e11d48', bg: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
+  { name: 'Office - Wifi', color: '#d97706', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
+  { name: 'Office - Staff Payroll', color: '#4f46e5', bg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' },
+  { name: 'Condo - Mortgage', color: '#0284c7', bg: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
+  { name: 'Condo - Renovations', color: '#0369a1', bg: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300' },
 ];
+
+// Groups: the type value is always 'Group - Item'.
+window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Condo'];
+window.OrganizeMe.groupOf = (type) => String(type || '').split(' - ')[0];
 
 window.OrganizeMe.PAYMENT_METHODS = ['Money Transfer', 'Bank Transfer', 'Cash', 'Debit', 'Credit Card'];
 
@@ -162,7 +169,7 @@ window.OrganizeMe.parseCSV = function (csvText) {
     const amount = parseFloat(get('amount'));
     const title = get('title') || 'Support payment';
     const date = /^\d{4}-\d{2}-\d{2}$/.test(get('date')) ? get('date') : window.OrganizeMe.getTodayISO();
-    const type = validTypes.has(get('type')) ? get('type') : 'Other support';
+    const type = validTypes.has(get('type')) ? get('type') : window.OrganizeMe.SUPPORT_TYPES[0].name;
     const paymentMethod = validMethods.has(get('paymentmethod')) ? get('paymentmethod') : 'Money Transfer';
     const isRecurring = get('isrecurring') === 'true' || get('isrecurring') === '1';
     const notes = get('notes') || '';
@@ -249,3 +256,4 @@ window.OrganizeMe.sb = window.supabase.createClient(
     },
   };
 })();
+
