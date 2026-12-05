@@ -1,7 +1,7 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
-// Money sent to Afghanistan is tracked by type: family support and office costs.
-// Colors are grouped by hue: Sister (terracotta), Office (teal), Condo (green-gray).
+// Money sent to Afghanistan is tracked by type: family support, office costs and charity.
+// Colors are grouped by hue: Sister (terracotta), Office (teal), Condo (green-gray), Charity (amber).
 window.OrganizeMe.SUPPORT_TYPES = [
   { name: 'Sister - Rent', color: '#CB7D5D', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
   { name: 'Sister - Food', color: '#E0A182', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
@@ -10,18 +10,21 @@ window.OrganizeMe.SUPPORT_TYPES = [
   { name: 'Office - Electricity', color: '#14B8A6', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
   { name: 'Office - Wifi', color: '#0E7490', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
   { name: 'Office - Staff Payroll', color: '#115E59', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
+  { name: 'Office - Staff Bonuses', color: '#2AA79B', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
   { name: 'Condo - Mortgage', color: '#466460', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
   { name: 'Condo - Renovations', color: '#6B8580', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
+  { name: 'Charity - Poor Families', color: '#D97706', bg: 'bg-[#FDE8C8] text-[#6B4209] dark:bg-[#5A4210] dark:text-[#FDE8C8]' },
 ];
 
 // Groups: the type value is always 'Group - Item'.
-window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Condo'];
+window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Condo', 'Charity'];
 window.OrganizeMe.groupOf = (type) => String(type || '').split(' - ')[0];
 
 window.OrganizeMe.GROUP_COLORS = {
   Sister: '#CB7D5D',
   Office: '#0F766E',
   Condo: '#466460',
+  Charity: '#D97706',
 };
 
 window.OrganizeMe.PAYMENT_METHODS = ['Money Transfer', 'Bank Transfer', 'Cash', 'Debit', 'Credit Card'];
