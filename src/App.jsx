@@ -15,6 +15,8 @@ const {
   DailyTrendBarChart,
   CurrencyConverter,
   ExpenseModal,
+  sb,
+  db,
 } = window.OrganizeMe;
 
 const MONTHS = [
@@ -22,9 +24,70 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
+function LoginScreen({ message }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const { error: err } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+    if (err) setError('Wrong email or password.');
+    setBusy(false);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4">
+      <form
+        onSubmit={submit}
+        className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4"
+      >
+        <div>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">OrganizeMe</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Sign in to see your Afghanistan expenses.</p>
+        </div>
+        {message && <p className="text-sm text-slate-500 dark:text-slate-400">{message}</p>}
+        <input
+          type="email"
+          name="email"
+          autoComplete="username"
+          required
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        <input
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        {error && <p className="text-sm text-rose-600">{error}</p>}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full px-3.5 py-2 rounded-lg text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm disabled:opacity-60"
+        >
+          {busy ? 'Signing in...' : 'Sign in'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function App() {
   const now = new Date();
-  const [entries, setEntries] = useState(() => storage.loadEntries());
+  const [session, setSession] = useState(undefined); // undefined = checking, null = signed out
+  const [entries, setEntries] = useState([]);
+  const [syncError, setSyncError] = useState('');
   const [theme, setTheme] = useState(() => storage.loadTheme());
 
   const [afnRate, setAfnRate] = useState(() => storage.loadRateCache()?.rate || FALLBACK_AFN_RATE);
@@ -56,9 +119,40 @@ function App() {
     storage.saveTheme(theme);
   }, [theme]);
 
+  // Auth session
   useEffect(() => {
-    storage.saveEntries(entries);
-  }, [entries]);
+    sb.auth.getSession().then(({ data }) => setSession(data.session || null));
+    const { data: sub } = sb.auth.onAuthStateChange((_event, s) => setSession(s || null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const refreshEntries = async () => {
+    try {
+      const list = await db.list();
+      setEntries(list);
+      setSyncError('');
+    } catch (err) {
+      setSyncError('Could not sync. Check your connection.');
+    }
+  };
+
+  // Load from the cloud when signed in, and keep fresh (payments logged by Instinct show up on their own).
+  useEffect(() => {
+    if (!session) {
+      setEntries([]);
+      return undefined;
+    }
+    refreshEntries();
+    const timer = setInterval(refreshEntries, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshEntries();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [session?.user?.id]);
 
   // Refresh the USD -> AFN rate when the cached one is older than 12 hours.
   useEffect(() => {
@@ -143,18 +237,23 @@ function App() {
   }, [entries, monthPrefix, filterType, filterRecurring, searchQuery]);
 
   // Handlers
-  const handleSaveEntry = (entry) => {
-    setEntries((prev) => {
-      const exists = prev.some((item) => item.id === entry.id);
-      if (exists) {
-        return prev.map((item) => (item.id === entry.id ? entry : item));
-      }
-      return [entry, ...prev];
-    });
+  const handleSaveEntry = async (entry) => {
+    try {
+      await db.save(entry);
+      await refreshEntries();
+    } catch (err) {
+      setSyncError('Could not save that payment. Try again.');
+    }
   };
 
-  const handleDeleteEntry = (id) => {
+  const handleDeleteEntry = async (id) => {
     setEntries((prev) => prev.filter((e) => e.id !== id));
+    try {
+      await db.remove(id);
+    } catch (err) {
+      setSyncError('Could not delete that payment. Try again.');
+    }
+    await refreshEntries();
   };
 
   const openQuickLog = (p) => {
@@ -163,7 +262,7 @@ function App() {
     setModalOpen(true);
   };
 
-  const handleRepeatLastMonth = () => {
+  const handleRepeatLastMonth = async () => {
     const prev = new Date(selectedYear, selectedMonth - 1, 1);
     const prevPrefix = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
     const prevRecurring = entries.filter((e) => e.date.startsWith(prevPrefix) && e.isRecurring);
@@ -172,33 +271,27 @@ function App() {
       return;
     }
     const daysInSelected = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-    let added = 0;
-    setEntries((prevList) => {
-      const existingKeys = new Set(
-        prevList
-          .filter((e) => e.date.startsWith(monthPrefix))
-          .map((e) => `${e.title}|${e.type}`)
-      );
-      const copies = [];
-      prevRecurring.forEach((e) => {
-        const key = `${e.title}|${e.type}`;
-        if (existingKeys.has(key)) return;
-        existingKeys.add(key);
-        const day = Math.min(parseInt(e.date.slice(8, 10), 10) || 1, daysInSelected);
-        copies.push({
-          ...e,
-          id: `exp-${Date.now()}-${copies.length}`,
-          date: `${monthPrefix}-${String(day).padStart(2, '0')}`,
-          afnRate,
-          createdAt: Date.now(),
-        });
-      });
-      added = copies.length;
-      return [...copies, ...prevList];
+    const existingKeys = new Set(
+      entries.filter((e) => e.date.startsWith(monthPrefix)).map((e) => `${e.title}|${e.type}`)
+    );
+    const copies = [];
+    prevRecurring.forEach((e) => {
+      const key = `${e.title}|${e.type}`;
+      if (existingKeys.has(key)) return;
+      existingKeys.add(key);
+      const day = Math.min(parseInt(e.date.slice(8, 10), 10) || 1, daysInSelected);
+      copies.push({ ...e, date: `${monthPrefix}-${String(day).padStart(2, '0')}`, afnRate });
     });
+    try {
+      await db.insertMany(copies);
+      await refreshEntries();
+    } catch (err) {
+      setSyncError('Could not copy last month. Try again.');
+      return;
+    }
     setRepeatNotice(
-      added > 0
-        ? `Copied ${added} monthly payment${added === 1 ? '' : 's'} into ${MONTHS[selectedMonth]}.`
+      copies.length > 0
+        ? `Copied ${copies.length} monthly payment${copies.length === 1 ? '' : 's'} into ${MONTHS[selectedMonth]}.`
         : 'All monthly payments from last month are already here.'
     );
   };
@@ -207,10 +300,13 @@ function App() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       const imported = parseCSV(String(ev.target?.result || ''));
-      if (imported.length > 0) {
-        setEntries((prev) => [...imported, ...prev]);
+      try {
+        await db.insertMany(imported);
+        await refreshEntries();
+      } catch (err) {
+        setSyncError('Could not import that file. Try again.');
       }
     };
     reader.readAsText(file);
@@ -221,6 +317,13 @@ function App() {
     SUPPORT_TYPES.find((t) => t.name === typeName)?.bg || 'bg-slate-200 text-slate-700';
 
   const entryAfn = (e) => e.amount * (e.afnRate || afnRate);
+
+  if (session === undefined) {
+    return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Loading...</div>;
+  }
+  if (!session) {
+    return <LoginScreen />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -299,6 +402,15 @@ function App() {
 
             <button
               type="button"
+              onClick={() => sb.auth.signOut()}
+              title="Sign out"
+              className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            >
+              Sign out
+            </button>
+
+            <button
+              type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               aria-label="Toggle dark mode"
               className="p-2 rounded-lg text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
@@ -324,6 +436,12 @@ function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {syncError && (
+          <div className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-sm px-4 py-2">
+            {syncError}
+          </div>
+        )}
+
         {/* Summary Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-900 rounded-2xl p-5 shadow-sm">
@@ -369,8 +487,8 @@ function App() {
           </div>
         </section>
 
-        {/* Converter + Quick actions */}
-        <section className="grid grid-cols-1 max-w-xl gap-4">
+        {/* Converter */}
+        <section className="grid grid-cols-1 gap-4">
           <CurrencyConverter rate={afnRate} rateUpdatedAt={rateUpdatedAt} rateLive={rateLive} />
 
         </section>
@@ -454,7 +572,7 @@ function App() {
 
           {filteredEntries.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500 dark:text-slate-400">
-              No payments logged for {MONTHS[selectedMonth]} yet. Use "Log Rent Payment" or "Add Payment" to record the money you send.
+              No payments logged for {MONTHS[selectedMonth]} yet. Use "Add Payment" to record the money you send.
             </div>
           ) : (
             <div className="overflow-x-auto">
