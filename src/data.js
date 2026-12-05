@@ -1,21 +1,28 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
 // Money sent to Afghanistan is tracked by type: family support and office costs.
+// Colors are grouped by hue: Sister (terracotta), Office (teal), Condo (green-gray).
 window.OrganizeMe.SUPPORT_TYPES = [
-  { name: 'Sister - Rent', color: '#0d9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
-  { name: 'Sister - Food', color: '#14b8a6', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
-  { name: 'Sister - Mehran', color: '#5eead4', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
-  { name: 'Office - Rent', color: '#7c3aed', bg: 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300' },
-  { name: 'Office - Electricity', color: '#e11d48', bg: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
-  { name: 'Office - Wifi', color: '#d97706', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
-  { name: 'Office - Staff Payroll', color: '#4f46e5', bg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' },
-  { name: 'Condo - Mortgage', color: '#0284c7', bg: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
-  { name: 'Condo - Renovations', color: '#0369a1', bg: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300' },
+  { name: 'Sister - Rent', color: '#CB7D5D', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
+  { name: 'Sister - Food', color: '#E0A182', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
+  { name: 'Sister - Mehran', color: '#A85B38', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
+  { name: 'Office - Rent', color: '#0F766E', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
+  { name: 'Office - Electricity', color: '#14B8A6', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
+  { name: 'Office - Wifi', color: '#0E7490', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
+  { name: 'Office - Staff Payroll', color: '#115E59', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
+  { name: 'Condo - Mortgage', color: '#466460', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
+  { name: 'Condo - Renovations', color: '#6B8580', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
 ];
 
 // Groups: the type value is always 'Group - Item'.
 window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Condo'];
 window.OrganizeMe.groupOf = (type) => String(type || '').split(' - ')[0];
+
+window.OrganizeMe.GROUP_COLORS = {
+  Sister: '#CB7D5D',
+  Office: '#0F766E',
+  Condo: '#466460',
+};
 
 window.OrganizeMe.PAYMENT_METHODS = ['Money Transfer', 'Bank Transfer', 'Cash', 'Debit', 'Credit Card'];
 
@@ -247,22 +254,19 @@ window.OrganizeMe.sb = window.supabase.createClient(
       canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.8));
       return blob && blob.size < file.size ? blob : file;
-    } catch (e) {
+    } catch (err) {
       return file;
     }
   };
-  const RECEIPT_BUCKET = 'receipts';
   const uploadReceipt = async (file) => {
     const body = await compressImage(file);
-    const type = body.type || file.type || 'image/jpeg';
-    const ext = type === 'application/pdf' ? 'pdf' : type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const res = await sb.storage.from(RECEIPT_BUCKET).upload(path, body, { contentType: type });
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${file.type === 'application/pdf' ? 'pdf' : file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'}`;
+    const res = await sb.storage.from('receipts').upload(path, body, { contentType: body.type || file.type });
     if (res.error) throw res.error;
     return path;
   };
   const removeReceipt = async (path) => {
-    if (path) await sb.storage.from(RECEIPT_BUCKET).remove([path]);
+    if (path) await sb.storage.from('receipts').remove([path]);
   };
   window.OrganizeMe.db = {
     async list() {
@@ -275,7 +279,7 @@ window.OrganizeMe.sb = window.supabase.createClient(
     async receiptUrls(paths) {
       const uniq = [...new Set(paths.filter(Boolean))];
       if (uniq.length === 0) return {};
-      const res = await sb.storage.from(RECEIPT_BUCKET).createSignedUrls(uniq, 3600);
+      const res = await sb.storage.from('receipts').createSignedUrls(uniq, 3600);
       if (res.error) throw res.error;
       const out = {};
       res.data.forEach((r) => { if (r.signedUrl) out[r.path] = r.signedUrl; });
@@ -304,5 +308,3 @@ window.OrganizeMe.sb = window.supabase.createClient(
     },
   };
 })();
-
-
