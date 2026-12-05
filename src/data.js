@@ -218,6 +218,7 @@ window.OrganizeMe.sb = window.supabase.createClient(
     isRecurring: Boolean(r.is_recurring),
     notes: r.notes || '',
     createdAt: new Date(r.created_at).getTime(),
+    receiptPath: r.receipt_path || null,
   });
   const entryToRow = (e) => ({
     date: e.date,
@@ -228,10 +229,40 @@ window.OrganizeMe.sb = window.supabase.createClient(
     payment_method: e.paymentMethod || 'Money Transfer',
     is_recurring: Boolean(e.isRecurring),
     notes: e.notes || '',
+    receipt_path: e.receiptPath || null,
   });
   const check = (res) => {
     if (res.error) throw res.error;
     return res.data;
+  };
+  // Shrinks phone photos before upload: longest side 1600px, JPEG 0.8. PDFs and small files pass through.
+  const compressImage = async (file) => {
+    if (!file.type.startsWith('image/') || file.size < 300 * 1024) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.8));
+      return blob && blob.size < file.size ? blob : file;
+    } catch (e) {
+      return file;
+    }
+  };
+  const RECEIPT_BUCKET = 'receipts';
+  const uploadReceipt = async (file) => {
+    const body = await compressImage(file);
+    const type = body.type || file.type || 'image/jpeg';
+    const ext = type === 'application/pdf' ? 'pdf' : type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const res = await sb.storage.from(RECEIPT_BUCKET).upload(path, body, { contentType: type });
+    if (res.error) throw res.error;
+    return path;
+  };
+  const removeReceipt = async (path) => {
+    if (path) await sb.storage.from(RECEIPT_BUCKET).remove([path]);
   };
   window.OrganizeMe.db = {
     async list() {
@@ -240,20 +271,38 @@ window.OrganizeMe.sb = window.supabase.createClient(
       );
       return data.map(rowToEntry);
     },
+    // Signed links (valid 1 hour) for private receipt files. Returns { path: url }.
+    async receiptUrls(paths) {
+      const uniq = [...new Set(paths.filter(Boolean))];
+      if (uniq.length === 0) return {};
+      const res = await sb.storage.from(RECEIPT_BUCKET).createSignedUrls(uniq, 3600);
+      if (res.error) throw res.error;
+      const out = {};
+      res.data.forEach((r) => { if (r.signedUrl) out[r.path] = r.signedUrl; });
+      return out;
+    },
     async save(entry) {
+      let receiptPath = entry.receiptPath || null;
+      const oldPath = receiptPath;
+      if (entry.receiptFile) receiptPath = await uploadReceipt(entry.receiptFile);
+      else if (entry.removeReceipt) receiptPath = null;
+      const row = entryToRow({ ...entry, receiptPath });
       if (isUuid(entry.id)) {
-        check(await sb.from('payments').update(entryToRow(entry)).eq('id', entry.id).select());
+        check(await sb.from('payments').update(row).eq('id', entry.id).select());
       } else {
-        check(await sb.from('payments').insert(entryToRow(entry)).select());
+        check(await sb.from('payments').insert(row).select());
       }
+      if (oldPath && oldPath !== receiptPath) await removeReceipt(oldPath).catch(() => {});
     },
     async insertMany(entries) {
       if (entries.length === 0) return;
-      check(await sb.from('payments').insert(entries.map(entryToRow)).select());
+      check(await sb.from('payments').insert(entries.map((e) => entryToRow({ ...e, receiptPath: null }))).select());
     },
     async remove(id) {
-      check(await sb.from('payments').delete().eq('id', id).select());
+      const rows = check(await sb.from('payments').delete().eq('id', id).select());
+      for (const r of rows || []) await removeReceipt(r.receipt_path).catch(() => {});
     },
   };
 })();
+
 
