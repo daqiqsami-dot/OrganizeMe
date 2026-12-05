@@ -100,35 +100,36 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
     onClose();
   };
 
+  const inputCls = "w-full px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary";
+  const labelCls = "block font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant mb-gutter-xs";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant/50 dark:border-dark-outline-variant rounded-t-xl sm:rounded-lg shadow-2xl w-full sm:max-w-md max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
+          <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
             {editingExpense ? 'Edit Entry' : 'Log Support Payment'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
           >
             <Icons.X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
+            <div className="p-gutter-sm rounded-md bg-light-error-container/60 dark:bg-dark-error-container/40 border border-light-error-container dark:border-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-body text-label-md">
               {error}
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-gutter-md">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Amount (USD) *
-              </label>
+              <label className={labelCls}>Amount (USD) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -137,52 +138,46 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={inputCls + ' font-mono tabular-nums'}
               />
               {afnPreview !== null && (
-                <p className="mt-1 text-[11px] text-teal-700 dark:text-teal-300 font-medium tabular-nums">
+                <p className="mt-gutter-xs font-label text-label-sm text-light-primary dark:text-dark-primary tabular-nums">
                   ≈ {formatAFN(afnPreview)}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Date *
-              </label>
+              <label className={labelCls}>Date *</label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={inputCls}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Title *
-            </label>
+            <label className={labelCls}>Title *</label>
             <input
               type="text"
               placeholder="e.g., October rent"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={inputCls}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-gutter-md">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Type
-              </label>
+              <label className={labelCls}>Type</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={inputCls}
               >
                 {GROUPS.map((g) => (
                   <optgroup key={g} label={g}>
@@ -197,13 +192,11 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Sent via
-              </label>
+              <label className={labelCls}>Sent via</label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={inputCls}
               >
                 {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
@@ -214,12 +207,12 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <Icons.Repeat className="w-4 h-4 text-indigo-500" />
+          <div className="flex items-center justify-between p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant">
+            <div className="flex items-center gap-gutter-sm">
+              <Icons.Repeat className="w-4 h-4 text-light-primary dark:text-dark-primary" />
               <div>
-                <div className="text-sm font-medium text-slate-800 dark:text-slate-200">Monthly payment</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">e.g., rent you send every month</div>
+                <div className="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Monthly payment</div>
+                <div className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">e.g., rent you send every month</div>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -229,65 +222,62 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
                 onChange={(e) => setIsRecurring(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-10 h-5 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+              <div className="w-10 h-5 bg-light-outline-variant dark:bg-dark-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-light-primary dark:peer-checked:bg-dark-primary"></div>
             </label>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Notes (optional)
-            </label>
+            <label className={labelCls}>Notes (optional)</label>
             <textarea
               rows="2"
               placeholder="Add any extra details..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              className={inputCls + ' resize-none'}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Receipt (optional)
-            </label>
+            <label className={labelCls}>Receipt (optional)</label>
             {receiptFile ? (
-              <div className="flex items-center gap-3 p-2 rounded-lg border border-slate-300 dark:border-slate-700">
+              <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md border border-light-outline-variant/60 dark:border-dark-outline-variant">
                 {receiptPreview ? (
-                  <img src={receiptPreview} alt="Receipt preview" className="w-14 h-14 object-cover rounded-md" />
+                  <img src={receiptPreview} alt="Receipt preview" className="w-14 h-14 object-cover rounded border border-light-outline-variant/40" />
                 ) : (
-                  <div className="w-14 h-14 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-semibold text-slate-500">PDF</div>
+                  <div className="w-14 h-14 rounded bg-light-surface-container-high dark:bg-dark-surface-container-highest flex items-center justify-center font-label text-label-sm text-light-on-surface-variant">PDF</div>
                 )}
-                <div className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300 truncate">{receiptFile.name}</div>
-                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="text-xs text-rose-600 hover:underline">Remove</button>
+                <div className="flex-1 min-w-0 font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{receiptFile.name}</div>
+                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline">Remove</button>
               </div>
             ) : hasExisting ? (
-              <div className="flex items-center justify-between p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex items-center justify-between p-gutter-sm rounded-md border border-light-outline-variant/60 dark:border-dark-outline-variant font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 <span>Receipt attached</span>
                 <span className="flex gap-3">
-                  <label className="text-indigo-600 hover:underline cursor-pointer">Replace<input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" /></label>
-                  <button type="button" onClick={() => setRemoveReceipt(true)} className="text-rose-600 hover:underline">Remove</button>
+                  <label className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline cursor-pointer">Replace<input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" /></label>
+                  <button type="button" onClick={() => setRemoveReceipt(true)} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline">Remove</button>
                 </span>
               </div>
             ) : (
-              <label className="flex items-center justify-center gap-2 px-3 py-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
-                <span>📎 Add receipt photo</span>
+              <label className="flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer transition-colors">
+                <Icons.Camera className="w-5 h-5" />
+                <span>Add receipt photo</span>
                 <input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" />
               </label>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="px-gutter-md py-gutter-sm rounded-md font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
+              className="px-gutter-lg py-gutter-sm min-h-10 rounded-md font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
             >
               {busy ? 'Saving...' : editingExpense ? 'Save Changes' : 'Add Entry'}
             </button>
@@ -297,5 +287,3 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
     </div>
   );
 };
-
-
