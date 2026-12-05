@@ -1,13 +1,13 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
-window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExpense }) {
-  const { CATEGORIES, PAYMENT_METHODS, getTodayISO, Icons } = window.OrganizeMe;
+window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExpense, prefill, afnRate }) {
+  const { SUPPORT_TYPES, PAYMENT_METHODS, getTodayISO, formatAFN, Icons } = window.OrganizeMe;
 
   const [amount, setAmount] = React.useState('');
   const [title, setTitle] = React.useState('');
-  const [category, setCategory] = React.useState('Food & Dining');
+  const [type, setType] = React.useState('Rent');
   const [date, setDate] = React.useState(getTodayISO());
-  const [paymentMethod, setPaymentMethod] = React.useState('Debit');
+  const [paymentMethod, setPaymentMethod] = React.useState('Money Transfer');
   const [isRecurring, setIsRecurring] = React.useState(false);
   const [notes, setNotes] = React.useState('');
   const [error, setError] = React.useState('');
@@ -17,46 +17,50 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
       if (editingExpense) {
         setAmount(String(editingExpense.amount));
         setTitle(editingExpense.title);
-        setCategory(editingExpense.category);
+        setType(editingExpense.type || 'Rent');
         setDate(editingExpense.date);
         setPaymentMethod(editingExpense.paymentMethod);
         setIsRecurring(Boolean(editingExpense.isRecurring));
         setNotes(editingExpense.notes || '');
       } else {
-        setAmount('');
-        setTitle('');
-        setCategory('Food & Dining');
-        setDate(getTodayISO());
-        setPaymentMethod('Debit');
-        setIsRecurring(false);
-        setNotes('');
+        const p = prefill || {};
+        setAmount(p.amount != null ? String(p.amount) : '');
+        setTitle(p.title || '');
+        setType(p.type || 'Rent');
+        setDate(p.date || getTodayISO());
+        setPaymentMethod(p.paymentMethod || 'Money Transfer');
+        setIsRecurring(Boolean(p.isRecurring));
+        setNotes(p.notes || '');
       }
       setError('');
     }
-  }, [isOpen, editingExpense]);
+  }, [isOpen, editingExpense, prefill]);
 
   if (!isOpen) return null;
 
+  const parsedAmount = parseFloat(amount);
+  const afnPreview = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount * afnRate : null;
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const parsedAmount = parseFloat(amount);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError('Please enter a valid positive amount.');
+      setError('Please enter a valid positive amount in USD.');
       return;
     }
     if (!title.trim()) {
-      setError('Please enter a title or merchant name.');
+      setError('Please enter a title, e.g. "Sister\'s rent".');
       return;
     }
     onSave({
       id: editingExpense ? editingExpense.id : `exp-${Date.now()}`,
       amount: Math.round(parsedAmount * 100) / 100,
       title: title.trim(),
-      category,
+      type,
       date: date || getTodayISO(),
       paymentMethod,
       isRecurring,
       notes: notes.trim(),
+      afnRate,
       createdAt: editingExpense ? editingExpense.createdAt : Date.now(),
     });
     onClose();
@@ -67,7 +71,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {editingExpense ? 'Edit Expense' : 'Log Expense'}
+            {editingExpense ? 'Edit Entry' : 'Log Support Payment'}
           </h2>
           <button
             type="button"
@@ -79,7 +83,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {error && (
             <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
               {error}
@@ -89,7 +93,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Amount ($) *
+                Amount (USD) *
               </label>
               <input
                 type="number"
@@ -101,6 +105,11 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
                 required
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+              {afnPreview !== null && (
+                <p className="mt-1 text-[11px] text-teal-700 dark:text-teal-300 font-medium tabular-nums">
+                  ≈ {formatAFN(afnPreview)}
+                </p>
+              )}
             </div>
 
             <div>
@@ -119,11 +128,11 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
 
           <div>
             <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Title / Merchant *
+              Title *
             </label>
             <input
               type="text"
-              placeholder="e.g., Trader Joe's, Netflix, Rent"
+              placeholder="e.g., Sister's rent, family groceries"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -134,16 +143,16 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Category
+                Type
               </label>
               <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                value={type}
+                onChange={(e) => setType(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                {CATEGORIES.map((c) => (
-                  <option key={c.name} value={c.name}>
-                    {c.name}
+                {SUPPORT_TYPES.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name}
                   </option>
                 ))}
               </select>
@@ -151,7 +160,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
 
             <div>
               <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Payment Method
+                Sent via
               </label>
               <select
                 value={paymentMethod}
@@ -171,8 +180,8 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             <div className="flex items-center gap-2.5">
               <Icons.Repeat className="w-4 h-4 text-indigo-500" />
               <div>
-                <div className="text-sm font-medium text-slate-800 dark:text-slate-200">Recurring Expense</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">e.g., monthly rent or subscription</div>
+                <div className="text-sm font-medium text-slate-800 dark:text-slate-200">Monthly payment</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">e.g., rent you send every month</div>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -211,7 +220,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
               type="submit"
               className="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
             >
-              {editingExpense ? 'Save Changes' : 'Add Expense'}
+              {editingExpense ? 'Save Changes' : 'Add Entry'}
             </button>
           </div>
         </form>
