@@ -27,7 +27,8 @@ window.OrganizeMe.parsePaymentSentence = function (text, afnRate) {
 
   // Category from keywords. Most specific first; a plain "rent" is the office shop.
   let type;
-  if (/\bmehran\b/.test(lower)) type = 'Sister - Mehran';
+  if (/engage|dowry|fianc/.test(lower)) type = 'Engagement - Mehran';
+  else if (/\bmehran\b/.test(lower)) type = 'Sister - Mehran';
   else if (/mortgage/.test(lower)) type = 'Condo - Mortgage';
   else if (/renovat|remodel|repair|painting|flooring/.test(lower)) type = 'Condo - Renovations';
   else if (/electric|power|utility/.test(lower)) type = 'Office - Electricity';
