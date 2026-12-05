@@ -1,12 +1,9 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
 // Rule-based parser for one spoken or typed sentence, e.g. "paid $500 for office
-// rent today" or "electricity bill 2,826 AFN". Amounts are stored in USD;
-// AFN amounts are converted at the live rate the app already uses.
-window.OrganizeMe.parsePaymentSentence = function (raw, afnRate) {
-  const text = String(raw || '').trim();
-  if (!text) return null;
-  const lower = text.toLowerCase();
+// rent today" or "electricity bill 2,826 AFN". Amounts are stored in USD.
+window.OrganizeMe.parsePaymentSentence = function (text, afnRate) {
+  const lower = String(text || '').toLowerCase();
   const num = (s) => parseFloat(String(s).replace(/,/g, ''));
 
   // Amount: "$500" / "500 dollars" / "2,826 AFN" / a bare number as a last resort.
@@ -119,16 +116,11 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
     };
     rec.onerror = (ev) => {
       setListening(false);
-      if (ev && ev.error === 'not-allowed') setError('The microphone is blocked. Allow it in your browser, or just type.');
     };
     rec.onend = () => setListening(false);
     recogRef.current = rec;
+    rec.start();
     setListening(true);
-    try {
-      rec.start();
-    } catch (e) {
-      setListening(false);
-    }
   };
 
   const handlePick = (e) => {
@@ -178,90 +170,130 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Add Payment</h2>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant/50 dark:border-dark-outline-variant rounded-t-xl sm:rounded-lg shadow-2xl w-full sm:max-w-[640px] max-h-[92vh] overflow-y-auto">
+        <div className="sticky top-0 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md flex items-center justify-between px-page-margin py-gutter-sm border-b border-light-outline-variant/50 dark:border-dark-outline-variant">
+          <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Add Payment</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
           >
             <Icons.X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleAdd} className="p-5 space-y-4">
+        <form onSubmit={handleAdd} className="p-page-margin flex flex-col gap-gutter-lg">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
+            <div className="p-gutter-sm rounded-md bg-light-error-container/60 dark:bg-dark-error-container/40 border border-light-error-container dark:border-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-body text-label-md">
               {error}
             </div>
           )}
 
-          {/* Photo */}
-          {receiptFile ? (
-            <div className="flex items-center gap-3 p-2 rounded-xl border border-slate-300 dark:border-slate-700">
-              {receiptPreview ? (
-                <img src={receiptPreview} alt="Receipt preview" className="w-16 h-16 object-cover rounded-lg" />
-              ) : (
-                <div className="w-16 h-16 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-semibold text-slate-500">PDF</div>
-              )}
-              <div className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300 truncate">{receiptFile.name}</div>
-              <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="text-xs text-rose-600 hover:underline">Remove</button>
-            </div>
-          ) : (
-            <label className="flex flex-col items-center justify-center gap-1.5 px-3 py-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition-colors">
-              <Icons.Camera className="w-7 h-7" />
-              <span className="text-sm font-medium">Add receipt photo</span>
-              <input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="quickadd-receipt-input" />
-            </label>
-          )}
+          {/* Intro copy */}
+          <div>
+            <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Snap a receipt, say or type one line.</h3>
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs">
+              OrganizeMe reads the amount, group, and payment method automatically, no form needed.
+            </p>
+          </div>
 
-          {/* Mic */}
-          {SR && (
-            <div className="flex flex-col items-center gap-2">
+          {/* 1. Receipt photo */}
+          <section aria-label="Receipt photo" className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm">
+            <div className="flex items-center justify-between mb-gutter-sm">
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">1. Receipt photo</span>
+              {receiptFile && (
+                <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">Attached</span>
+              )}
+            </div>
+            {receiptFile ? (
+              <div className="flex items-center gap-gutter-md p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant">
+                {receiptPreview ? (
+                  <img src={receiptPreview} alt="Receipt preview" className="w-16 h-16 rounded object-cover border border-light-outline-variant/40 shrink-0" />
+                ) : (
+                  <div className="w-16 h-16 rounded bg-light-surface-container-high dark:bg-dark-surface-container-highest flex items-center justify-center font-label text-label-md text-light-on-surface-variant shrink-0">PDF</div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">{receiptFile.name}</p>
+                  <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Attached to ledger</p>
+                </div>
+                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline shrink-0">Remove</button>
+              </div>
+            ) : (
+              <label className="flex flex-col items-center justify-center gap-gutter-xs px-gutter-md py-gutter-lg rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer transition-colors">
+                <Icons.Camera className="w-7 h-7" />
+                <span className="font-label text-label-lg">Add receipt photo</span>
+                <span className="font-body text-label-sm">Camera or library, PDF works too</span>
+                <input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="quickadd-receipt-input" />
+              </label>
+            )}
+          </section>
+
+          {/* 2. One line of text or voice */}
+          <section aria-label="One line of text or voice" className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+            <div className="flex items-center justify-between">
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">2. One line of text or voice</span>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1 USD = {afnRate.toFixed(2)} AFN</span>
+            </div>
+
+            <div className="relative flex items-center">
+              <Icons.Edit className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-gutter-md pointer-events-none" />
+              <input
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={SR ? 'e.g. paid $500 for office rent today' : 'Type it, e.g. "paid $500 for office rent"'}
+                className="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high pl-10 pr-gutter-md py-gutter-sm min-h-12 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
+              />
+            </div>
+
+            {SR && (
               <button
                 type="button"
                 onClick={toggleMic}
-                aria-label={listening ? 'Stop listening' : 'Talk'}
-                className={`w-16 h-16 rounded-full flex items-center justify-center text-white shadow-md transition-all ${
-                  listening ? 'bg-rose-600 animate-pulse' : 'bg-teal-600 hover:bg-teal-700'
+                aria-label={listening ? 'Stop listening' : 'Tap to dictate with voice'}
+                className={`w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-12 rounded-md font-label text-label-lg transition-opacity hover:opacity-90 ${
+                  listening
+                    ? 'bg-light-error dark:bg-dark-error text-light-on-primary dark:text-dark-on-primary animate-pulse'
+                    : 'bg-light-secondary-container/70 dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'
                 }`}
               >
-                <Icons.Mic className="w-7 h-7" />
+                <Icons.Mic className="w-5 h-5" />
+                <span>{listening ? 'Listening... tap to stop' : 'Tap to dictate with voice'}</span>
               </button>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {listening ? 'Listening... tap to stop' : 'Tap and say it, e.g. "paid $500 for office rent"'}
-              </span>
-            </div>
-          )}
+            )}
+          </section>
 
-          {/* One line */}
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={SR ? 'or type one line...' : 'Type it, e.g. "paid $500 for office rent"'}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-          />
-
-          {/* What will be logged */}
+          {/* Detected entry */}
           {previewOk && (
-            <div className="rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 px-3.5 py-2.5 text-xs text-teal-800 dark:text-teal-200">
-              <span className="font-semibold">{formatCurrency(parsed.amount)}</span>
-              {parsed.amountAfn != null && <span> ({formatAFN(parsed.amountAfn)})</span>}
-              {' · '}{parsed.type}{' · '}{parsed.title}
-            </div>
+            <section aria-label="Detected payment summary" className="rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md border border-light-outline-variant/40 dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div className="min-w-0">
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Detected entry</span>
+                <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface block truncate">
+                  {parsed.type} · {parsed.paymentMethod} · {parsed.title}
+                </span>
+              </div>
+              <div className="text-right tabular-nums shrink-0">
+                <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface block">{formatCurrency(parsed.amount)}</span>
+                {parsed.amountAfn != null && (
+                  <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">{formatAFN(parsed.amountAfn)}</span>
+                )}
+              </div>
+            </section>
           )}
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full px-5 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-colors disabled:opacity-60"
-          >
-            {busy ? 'Adding...' : 'Add it'}
-          </button>
+          {/* Save */}
+          <div className="pt-gutter-sm pb-gutter-md">
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-12 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
+            >
+              <Icons.Plus className="w-5 h-5" />
+              <span>{busy ? 'Adding...' : 'Save payment'}</span>
+            </button>
+          </div>
         </form>
       </div>
     </div>
