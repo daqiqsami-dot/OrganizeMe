@@ -17,6 +17,7 @@ const {
   DailyTrendBarChart,
   CurrencyConverter,
   ExpenseModal,
+  QuickAddModal,
   sb,
   db,
 } = window.OrganizeMe;
@@ -106,6 +107,7 @@ function App() {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const [prefill, setPrefill] = useState(null);
   const [repeatNotice, setRepeatNotice] = useState('');
@@ -425,11 +427,7 @@ function App() {
 
             <button
               type="button"
-              onClick={() => {
-                setEditingEntry(null);
-                setPrefill(null);
-                setModalOpen(true);
-              }}
+              onClick={() => setQuickOpen(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-colors"
             >
               <Icons.Plus className="w-4 h-4" />
@@ -667,6 +665,12 @@ function App() {
         </section>
       </main>
 
+      <QuickAddModal
+        isOpen={quickOpen}
+        onClose={() => setQuickOpen(false)}
+        onSave={handleSaveEntry}
+        afnRate={afnRate}
+      />
       <ExpenseModal
         isOpen={modalOpen}
         onClose={() => {
