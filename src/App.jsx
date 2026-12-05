@@ -109,6 +109,7 @@ function App() {
   const [editingEntry, setEditingEntry] = useState(null);
   const [prefill, setPrefill] = useState(null);
   const [repeatNotice, setRepeatNotice] = useState('');
+  const [receiptUrls, setReceiptUrls] = useState({});
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -133,6 +134,7 @@ function App() {
       const list = await db.list();
       setEntries(list);
       setSyncError('');
+      db.receiptUrls(list.map((e) => e.receiptPath)).then(setReceiptUrls).catch(() => {});
     } catch (err) {
       setSyncError('Could not sync. Check your connection.');
     }
@@ -598,6 +600,11 @@ function App() {
                       </td>
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-2 flex-wrap">
+                          {entry.receiptPath && receiptUrls[entry.receiptPath] && (
+                            <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title="Open receipt" aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
+                              <img src={receiptUrls[entry.receiptPath]} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; ev.currentTarget.parentNode.insertAdjacentText('beforeend', '📎'); }} className="w-9 h-9 object-cover rounded-md border border-slate-200 dark:border-slate-700" />
+                            </a>
+                          )}
                           <span className="font-medium text-slate-900 dark:text-slate-100">{entry.title}</span>
                           {entry.isRecurring && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
@@ -678,4 +685,5 @@ function App() {
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(<App />);
+
 
