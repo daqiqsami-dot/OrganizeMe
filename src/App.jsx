@@ -181,7 +181,8 @@ function App() {
     return Array.from(years).sort((a, b) => b - a);
   }, [entries]);
 
-  const monthPrefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
+  const isAllMonths = selectedMonth === -1; // "All months" shows the whole selected year
+  const monthPrefix = isAllMonths ? `${selectedYear}-` : `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
   const monthlyEntries = useMemo(
     () => entries.filter((e) => e.date.startsWith(monthPrefix)),
     [entries, monthPrefix]
@@ -324,6 +325,9 @@ function App() {
         onChange={(e) => setSelectedMonth(Number(e.target.value))}
         className="border-0 bg-transparent py-0 font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-0 cursor-pointer"
       >
+        <option value={-1} className="dark:bg-dark-surface-container-high">
+          All months
+        </option>
         {MONTHS.map((m, idx) => (
           <option key={m} value={idx} className="dark:bg-dark-surface-container-high">
             {m}
@@ -473,7 +477,7 @@ function App() {
         <section aria-label="Monthly and all-time totals" className="grid grid-cols-2 lg:grid-cols-5 gap-gutter-sm lg:gap-gutter-md items-stretch">
           <article className="col-span-2 lg:col-span-1 h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 border-light-primary dark:border-dark-primary p-gutter-md shadow-sm flex flex-col justify-between">
             <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sent in {MONTHS[selectedMonth].slice(0, 3)}</h2>
+              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `Sent in ${selectedYear}, all months` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`}</h2>
               <span className="font-label text-label-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-sm py-0 rounded-full">
                 {stats.monthCount} sent
               </span>
@@ -499,7 +503,7 @@ function App() {
                   {formatCurrency(stats.groupTotals[g])}
                 </p>
                 <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
-                  ≈ {formatAFN(stats.groupTotals[g] * afnRate)} this month
+                  ≈ {formatAFN(stats.groupTotals[g] * afnRate)} {isAllMonths ? 'all months' : 'this month'}
                 </p>
               </div>
             </article>
@@ -531,7 +535,7 @@ function App() {
           <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm">
             <header className="flex items-center justify-between mb-gutter-md">
               <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Spending by category</h2>
-              <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{MONTHS[selectedMonth]} {selectedYear}</span>
+              <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `All months ${selectedYear}` : `${MONTHS[selectedMonth]} ${selectedYear}`}</span>
             </header>
             <CategoryDonutChart
               expenses={chartEntries}
@@ -542,7 +546,7 @@ function App() {
 
           <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm">
             <header className="flex items-center justify-between mb-gutter-md">
-              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Daily Sending Trend</h2>
+              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{isAllMonths ? 'Monthly Sending Trend' : 'Daily Sending Trend'}</h2>
             </header>
             <DailyTrendBarChart
               expenses={monthlyEntries}
@@ -560,7 +564,7 @@ function App() {
               <div>
                 <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Support Ledger</h2>
                 <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Showing {filteredEntries.length} of {monthlyEntries.length} payments in {MONTHS[selectedMonth]}
+                  Showing {filteredEntries.length} of {monthlyEntries.length} payments {isAllMonths ? `across all of ${selectedYear}` : `in ${MONTHS[selectedMonth]}`}
                 </p>
               </div>
             </div>
@@ -628,7 +632,7 @@ function App() {
 
           {filteredEntries.length === 0 ? (
             <div className="p-12 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              No payments logged for {MONTHS[selectedMonth]} yet. Use "Add Payment" to record the money you send.
+              {isAllMonths ? `No payments logged for ${selectedYear} yet.` : `No payments logged for ${MONTHS[selectedMonth]} yet.`} Use "Add Payment" to record the money you send.
             </div>
           ) : (
             <>
