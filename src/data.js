@@ -52,59 +52,6 @@ window.OrganizeMe.storage = {
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
     } catch {
-
-// Money sent to Afghanistan is tracked by type: family support and office costs.
-window.OrganizeMe.SUPPORT_TYPES = [
-  { name: 'Rent', color: '#0d9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' },
-  { name: 'Other support', color: '#0284c7', bg: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
-  { name: 'Office rent', color: '#7c3aed', bg: 'bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300' },
-  { name: 'Office wifi', color: '#d97706', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
-  { name: 'Office electricity', color: '#e11d48', bg: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
-  { name: 'Staff payroll', color: '#4f46e5', bg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' },
-];
-
-window.OrganizeMe.PAYMENT_METHODS = ['Money Transfer', 'Bank Transfer', 'Cash', 'Debit', 'Credit Card'];
-
-// Used only when the live rate cannot be fetched (offline fallback).
-window.OrganizeMe.FALLBACK_AFN_RATE = 66.9;
-window.OrganizeMe.RATE_API_URL = 'https://open.er-api.com/v6/latest/USD';
-
-window.OrganizeMe.getTodayISO = function () {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
-window.OrganizeMe.formatCurrency = function (amount) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount || 0);
-};
-
-window.OrganizeMe.formatAFN = function (amount) {
-  const rounded = Math.round(amount || 0);
-  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(rounded)} AFN`;
-};
-
-const STORAGE_KEYS = {
-  ENTRIES: 'organizeMe_afghan_entries',
-  RATE: 'organizeMe_afn_rate',
-  THEME: 'organizeMe_theme',
-};
-
-window.OrganizeMe.storage = {
-  loadEntries() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.ENTRIES);
-      if (raw === null) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
       return [];
     }
   },
