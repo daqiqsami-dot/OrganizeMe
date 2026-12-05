@@ -474,7 +474,7 @@ function App() {
         )}
 
         {/* Summary Cards */}
-        <section aria-label="Monthly and all-time totals" className="grid grid-cols-2 lg:grid-cols-5 gap-gutter-sm lg:gap-gutter-md items-stretch">
+        <section aria-label="Monthly and all-time totals" className="grid grid-cols-2 lg:grid-cols-6 gap-gutter-sm lg:gap-gutter-md items-stretch">
           <article className="col-span-2 lg:col-span-1 h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 border-light-primary dark:border-dark-primary p-gutter-md shadow-sm flex flex-col justify-between">
             <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
               <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `Sent in ${selectedYear}, all months` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`}</h2>
