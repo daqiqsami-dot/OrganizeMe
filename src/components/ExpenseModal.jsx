@@ -1,11 +1,11 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
 window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExpense, prefill, afnRate }) {
-  const { SUPPORT_TYPES, PAYMENT_METHODS, getTodayISO, formatAFN, Icons } = window.OrganizeMe;
+  const { SUPPORT_TYPES, GROUPS, PAYMENT_METHODS, getTodayISO, formatAFN, Icons } = window.OrganizeMe;
 
   const [amount, setAmount] = React.useState('');
   const [title, setTitle] = React.useState('');
-  const [type, setType] = React.useState('Rent');
+  const [type, setType] = React.useState('Sister - Rent');
   const [date, setDate] = React.useState(getTodayISO());
   const [paymentMethod, setPaymentMethod] = React.useState('Money Transfer');
   const [isRecurring, setIsRecurring] = React.useState(false);
@@ -17,7 +17,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
       if (editingExpense) {
         setAmount(String(editingExpense.amount));
         setTitle(editingExpense.title);
-        setType(editingExpense.type || 'Rent');
+        setType(editingExpense.type || 'Sister - Rent');
         setDate(editingExpense.date);
         setPaymentMethod(editingExpense.paymentMethod);
         setIsRecurring(Boolean(editingExpense.isRecurring));
@@ -26,7 +26,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
         const p = prefill || {};
         setAmount(p.amount != null ? String(p.amount) : '');
         setTitle(p.title || '');
-        setType(p.type || 'Rent');
+        setType(p.type || 'Sister - Rent');
         setDate(p.date || getTodayISO());
         setPaymentMethod(p.paymentMethod || 'Money Transfer');
         setIsRecurring(Boolean(p.isRecurring));
@@ -132,7 +132,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             </label>
             <input
               type="text"
-              placeholder="e.g., Sister's rent, family groceries"
+              placeholder="e.g., October rent"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -150,10 +150,14 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
                 onChange={(e) => setType(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                {SUPPORT_TYPES.map((t) => (
-                  <option key={t.name} value={t.name}>
-                    {t.name}
-                  </option>
+                {GROUPS.map((g) => (
+                  <optgroup key={g} label={g}>
+                    {SUPPORT_TYPES.filter((t) => t.name.startsWith(g + ' - ')).map((t) => (
+                      <option key={t.name} value={t.name}>
+                        {t.name.slice(g.length + 3)}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -228,3 +232,4 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
     </div>
   );
 };
+
