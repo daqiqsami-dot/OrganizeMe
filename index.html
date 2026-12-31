@@ -2,6 +2,8 @@
 <html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
+  <meta name="app-version" content="20261230-4" />
+  <meta http-equiv="Cache-Control" content="no-cache" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OrganizeMe — Afghanistan Expense Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -106,25 +108,46 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Commissioner:wght@400;500;600&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Commissioner:wght@400;500;600&family=Source+Code+Pro:wght@500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone@7.26.9/babel.min.js"></script>
   <style>
     body { font-family: 'Commissioner', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    html[dir="rtl"] body, html[dir="rtl"] body * { font-family: 'Vazirmatn', system-ui, sans-serif !important; letter-spacing: 0 !important; }
   </style>
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface antialiased transition-colors duration-200">
   <div id="root"></div>
+  <script>
+    // An iPhone home screen app can keep showing an old copy. When a newer version is online, load it.
+    (function () {
+      var current = document.querySelector('meta[name="app-version"]').content;
+      function check() {
+        if (document.querySelector('.fixed.inset-0')) return; // don't interrupt a payment being entered
+        fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var m = html.match(/name="app-version" content="([0-9-]+)"/);
+            if (!m || m[1] === current || sessionStorage.getItem('om_reload') === m[1]) return;
+            sessionStorage.setItem('om_reload', m[1]);
+            location.replace(location.pathname + '?v=' + m[1]);
+          })
+          .catch(function () {});
+      }
+      check();
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="./src/data.js?v=20261230-2"></script>
-  <script type="text/babel" data-presets="react" src="./src/components/Icons.jsx?v=20261230-2"></script>
-  <script type="text/babel" data-presets="react" src="./src/components/Charts.jsx?v=20261230-2"></script>
-  <script type="text/babel" data-presets="react" src="./src/components/Converter.jsx?v=20261230-2"></script>
-  <script type="text/babel" data-presets="react" src="./src/components/ExpenseModal.jsx?v=20261230-2"></script>
-  <script type="text/babel" data-presets="react" src="./src/components/QuickAddModal.jsx?v=20261230-2"></script>
-  <script type="text/babel" data-presets="react" src="./src/App.jsx?v=20261230-3"></script>
+  <script src="./src/data.js?v=20261230-4"></script>
+  <script type="text/babel" data-presets="react" src="./src/components/Icons.jsx?v=20261230-4"></script>
+  <script type="text/babel" data-presets="react" src="./src/components/Charts.jsx?v=20261230-4"></script>
+  <script type="text/babel" data-presets="react" src="./src/components/Converter.jsx?v=20261230-4"></script>
+  <script type="text/babel" data-presets="react" src="./src/components/ExpenseModal.jsx?v=20261230-4"></script>
+  <script type="text/babel" data-presets="react" src="./src/components/QuickAddModal.jsx?v=20261230-4"></script>
+  <script type="text/babel" data-presets="react" src="./src/App.jsx?v=20261230-4"></script>
 </body>
 </html>
