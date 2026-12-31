@@ -495,7 +495,7 @@ function App() {
           {GROUPS.map((g) => (
             <article key={g} className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
               <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}</h2>
+                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}{g === 'Burj-e Refah' && <span className="block text-label-sm">4 bedrooms · 230 m²</span>}</h2>
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[g] }} aria-hidden="true"></span>
               </header>
               <div>
