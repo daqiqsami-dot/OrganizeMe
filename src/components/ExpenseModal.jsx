@@ -1,7 +1,7 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
 window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExpense, prefill, afnRate }) {
-  const { SUPPORT_TYPES, GROUPS, PAYMENT_METHODS, getTodayISO, formatAFN, Icons } = window.OrganizeMe;
+  const { SUPPORT_TYPES, GROUPS, PAYMENT_METHODS, getTodayISO, formatAFN, Icons, t: tr } = window.OrganizeMe;
 
   const [amount, setAmount] = React.useState('');
   const [title, setTitle] = React.useState('');
@@ -108,12 +108,12 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
       <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant/50 dark:border-dark-outline-variant rounded-t-xl sm:rounded-lg shadow-2xl w-full sm:max-w-md max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-light-outline-variant/40 dark:border-dark-outline-variant">
           <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-            {editingExpense ? 'Edit Entry' : 'Log Support Payment'}
+            {tr(editingExpense ? 'Edit Entry' : 'Log Support Payment')}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={tr('Close')}
             className="p-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
           >
             <Icons.X className="w-5 h-5" />
@@ -123,13 +123,13 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
         <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
           {error && (
             <div className="p-gutter-sm rounded-md bg-light-error-container/60 dark:bg-dark-error-container/40 border border-light-error-container dark:border-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-body text-label-md">
-              {error}
+              {tr(error)}
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-gutter-md">
             <div>
-              <label className={labelCls}>Amount (USD) *</label>
+              <label className={labelCls}>{tr("Amount (USD) *")}</label>
               <input
                 type="number"
                 step="0.01"
@@ -148,7 +148,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             </div>
 
             <div>
-              <label className={labelCls}>Date *</label>
+              <label className={labelCls}>{tr("Date *")}</label>
               <input
                 type="date"
                 value={date}
@@ -160,10 +160,10 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
           </div>
 
           <div>
-            <label className={labelCls}>Title *</label>
+            <label className={labelCls}>{tr("Title *")}</label>
             <input
               type="text"
-              placeholder="e.g., October rent"
+              placeholder={tr('e.g., October rent')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -173,17 +173,17 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
 
           <div className="grid grid-cols-2 gap-gutter-md">
             <div>
-              <label className={labelCls}>Type</label>
+              <label className={labelCls}>{tr("Type")}</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
                 className={inputCls}
               >
                 {GROUPS.map((g) => (
-                  <optgroup key={g} label={g}>
+                  <optgroup key={g} label={tr(g)}>
                     {SUPPORT_TYPES.filter((t) => t.name.startsWith(g + ' - ')).map((t) => (
                       <option key={t.name} value={t.name}>
-                        {t.name}
+                        {tr(t.name)}
                       </option>
                     ))}
                   </optgroup>
@@ -192,7 +192,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             </div>
 
             <div>
-              <label className={labelCls}>Sent via</label>
+              <label className={labelCls}>{tr("Sent via")}</label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
@@ -200,7 +200,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
               >
                 {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
-                    {m}
+                    {tr(m)}
                   </option>
                 ))}
               </select>
@@ -211,11 +211,11 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
             <div className="flex items-center gap-gutter-sm">
               <Icons.Repeat className="w-4 h-4 text-light-primary dark:text-dark-primary" />
               <div>
-                <div className="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Monthly payment</div>
-                <div className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">e.g., rent you send every month</div>
+                <div className="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">{tr("Monthly payment")}</div>
+                <div className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{tr("e.g., rent you send every month")}</div>
               </div>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
+            <label dir="ltr" className="relative inline-flex items-center cursor-pointer">
               <input
                 type="checkbox"
                 checked={isRecurring}
@@ -227,10 +227,10 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
           </div>
 
           <div>
-            <label className={labelCls}>Notes (optional)</label>
+            <label className={labelCls}>{tr("Notes (optional)")}</label>
             <textarea
               rows="2"
-              placeholder="Add any extra details..."
+              placeholder={tr('Add any extra details...')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className={inputCls + ' resize-none'}
@@ -238,7 +238,7 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
           </div>
 
           <div>
-            <label className={labelCls}>Receipt (optional)</label>
+            <label className={labelCls}>{tr("Receipt (optional)")}</label>
             {receiptFile ? (
               <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md border border-light-outline-variant/60 dark:border-dark-outline-variant">
                 {receiptPreview ? (
@@ -247,20 +247,20 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
                   <div className="w-14 h-14 rounded bg-light-surface-container-high dark:bg-dark-surface-container-highest flex items-center justify-center font-label text-label-sm text-light-on-surface-variant">PDF</div>
                 )}
                 <div className="flex-1 min-w-0 font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{receiptFile.name}</div>
-                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline">Remove</button>
+                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); }} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline">{tr("Remove")}</button>
               </div>
             ) : hasExisting ? (
               <div className="flex items-center justify-between p-gutter-sm rounded-md border border-light-outline-variant/60 dark:border-dark-outline-variant font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                <span>Receipt attached</span>
+                <span>{tr("Receipt attached")}</span>
                 <span className="flex gap-3">
-                  <label className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline cursor-pointer">Replace<input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" /></label>
-                  <button type="button" onClick={() => setRemoveReceipt(true)} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline">Remove</button>
+                  <label className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline cursor-pointer">{tr("Replace")}<input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" /></label>
+                  <button type="button" onClick={() => setRemoveReceipt(true)} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline">{tr("Remove")}</button>
                 </span>
               </div>
             ) : (
               <label className="flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer transition-colors">
                 <Icons.Camera className="w-5 h-5" />
-                <span>Add receipt photo</span>
+                <span>{tr("Add receipt photo")}</span>
                 <input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="receipt-input" />
               </label>
             )}
@@ -272,14 +272,14 @@ window.OrganizeMe.ExpenseModal = function ({ isOpen, onClose, onSave, editingExp
               onClick={onClose}
               className="px-gutter-md py-gutter-sm rounded-md font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               type="submit"
               disabled={busy}
               className="px-gutter-lg py-gutter-sm min-h-10 rounded-md font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
             >
-              {busy ? 'Saving...' : editingExpense ? 'Save Changes' : 'Add Entry'}
+              {tr(busy ? 'Saving...' : editingExpense ? 'Save Changes' : 'Add Entry')}
             </button>
           </div>
         </form>
