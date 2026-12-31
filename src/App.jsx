@@ -143,6 +143,19 @@ function App() {
     }
   };
 
+  // Apartment contract details live in the private account, not in this public code.
+  const [property, setProperty] = useState(null);
+  const [propertyUrls, setPropertyUrls] = useState({});
+  useEffect(() => {
+    if (!session?.user?.id) { setProperty(null); return; }
+    sb.auth.getUser().then(({ data }) => {
+      const p = data?.user?.user_metadata?.refah || null;
+      setProperty(p);
+      if (p) db.receiptUrls((p.docs || []).map((d) => d.path)).then(setPropertyUrls).catch(() => {});
+    });
+  }, [session?.user?.id]);
+  const propertyPaid = entries.filter((e) => e.type === 'Refah Twin Tower - Payment').reduce((acc, e) => acc + e.amount, 0);
+
   // Load from the cloud when signed in, and keep fresh (payments logged by Instinct show up on their own).
   useEffect(() => {
     refreshEntries();
@@ -495,7 +508,7 @@ function App() {
           {GROUPS.map((g) => (
             <article key={g} className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
               <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}{g === 'Burj-e Refah' && <span className="block text-label-sm">4 bedrooms · 230 m²</span>}</h2>
+                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}{g === 'Refah Twin Tower' && <span className="block text-label-sm" dir="rtl" lang="fa" style={{ textAlign: 'left' }}>برج رفاه</span>}</h2>
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[g] }} aria-hidden="true"></span>
               </header>
               <div>
@@ -505,6 +518,22 @@ function App() {
                 <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
                   ≈ {formatAFN(stats.groupTotals[g] * afnRate)} {isAllMonths ? 'all months' : 'this month'}
                 </p>
+                {g === 'Refah Twin Tower' && property && (
+                  <dl className="font-body text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-sm">
+                    <div>Total {formatCurrency(property.total)}</div>
+                    <div>Paid {formatCurrency(propertyPaid)}</div>
+                    <div className="font-bold">Left {formatCurrency(property.total - propertyPaid)}</div>
+                    <div>Then {formatCurrency(property.monthly)} a month until handover</div>
+                    <div className="mt-gutter-xs">{property.unit}</div>
+                    <div>{property.size}</div>
+                    <div>Contract {property.contract_date}</div>
+                    <div className="mt-gutter-xs flex flex-wrap gap-gutter-sm">
+                      {(property.docs || []).map((d) => propertyUrls[d.path] && (
+                        <a key={d.path} className="underline" href={propertyUrls[d.path]} target="_blank" rel="noopener noreferrer">{d.label}</a>
+                      ))}
+                    </div>
+                  </dl>
+                )}
               </div>
             </article>
           ))}
