@@ -189,6 +189,8 @@ window.OrganizeMe.readReceiptText = async function (file, onProgress) {
 // Minimal Add Payment: snap a photo, talk or type one line. No other fields.
 window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }) {
   const { Icons, formatCurrency, formatAFN } = window.OrganizeMe;
+  const t = window.OrganizeMe.t;
+  const fa = window.OrganizeMe.lang === 'fa';
   const [text, setText] = React.useState('');
   const [listening, setListening] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -333,11 +335,11 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
       <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant/50 dark:border-dark-outline-variant rounded-t-xl sm:rounded-lg shadow-2xl w-full sm:max-w-[640px] max-h-[92vh] overflow-y-auto">
         <div className="sticky top-0 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md flex items-center justify-between px-page-margin py-gutter-sm border-b border-light-outline-variant/50 dark:border-dark-outline-variant">
-          <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Add Payment</h2>
+          <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{t("Add Payment")}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="p-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors"
           >
             <Icons.X className="w-5 h-5" />
@@ -347,24 +349,24 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
         <form onSubmit={handleAdd} className="p-page-margin flex flex-col gap-gutter-lg">
           {error && (
             <div className="p-gutter-sm rounded-md bg-light-error-container/60 dark:bg-dark-error-container/40 border border-light-error-container dark:border-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-body text-label-md">
-              {error}
+              {t(error)}
             </div>
           )}
 
           {/* Intro copy */}
           <div>
-            <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Snap a receipt, say or type one line.</h3>
+            <h3 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">{t("Snap a receipt, say or type one line.")}</h3>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs">
-              OrganizeMe reads the amount, group, and payment method automatically, no form needed.
+              {t("OrganizeMe reads the amount, group, and payment method automatically, no form needed.")}
             </p>
           </div>
 
           {/* 1. Receipt photo */}
           <section aria-label="Receipt photo" className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm">
             <div className="flex items-center justify-between mb-gutter-sm">
-              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">1. Receipt photo</span>
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t("1. Receipt photo")}</span>
               {receiptFile && (
-                <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">Attached</span>
+                <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">{t("Attached")}</span>
               )}
             </div>
             {receiptFile ? (
@@ -376,37 +378,37 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">{receiptFile.name}</p>
-                  <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Attached to ledger</p>
+                  <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t("Attached to ledger")}</p>
                 </div>
-                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); setOcrStatus(null); setOcrProgress(0); setOcrParsed(null); }} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline shrink-0">Remove</button>
+                <button type="button" onClick={() => { setReceiptFile(null); setReceiptPreview(null); setOcrStatus(null); setOcrProgress(0); setOcrParsed(null); }} className="font-label text-label-md text-light-error dark:text-dark-error hover:underline shrink-0">{t("Remove")}</button>
               </div>
             ) : (
               <label className="flex flex-col items-center justify-center gap-gutter-xs px-gutter-md py-gutter-lg rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer transition-colors">
                 <Icons.Camera className="w-7 h-7" />
-                <span className="font-label text-label-lg">Add receipt photo</span>
-                <span className="font-body text-label-sm">Camera or library, PDF works too</span>
-                <span className="font-body text-label-sm">Works best on printed receipts</span>
+                <span className="font-label text-label-lg">{t("Add receipt photo")}</span>
+                <span className="font-body text-label-sm">{t("Camera or library, PDF works too")}</span>
+                <span className="font-body text-label-sm">{t("Works best on printed receipts")}</span>
                 <input type="file" accept="image/*,application/pdf" onChange={handlePick} className="sr-only" data-testid="quickadd-receipt-input" />
               </label>
             )}
             {ocrStatus === 'reading' && (
               <p className="mt-gutter-sm font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Reading receipt photo... {ocrProgress > 0 ? `${Math.round(ocrProgress * 100)}%` : 'starting up'}
+                {fa ? 'در حال خواندن عکس رسید... ' : 'Reading receipt photo... '}{ocrProgress > 0 ? `${Math.round(ocrProgress * 100)}%` : (fa ? '' : 'starting up')}
               </p>
             )}
             {ocrStatus === 'done' && ocrParsed && (
               <p className="mt-gutter-sm font-body text-label-md text-light-primary dark:text-dark-primary">
-                Read {formatCurrency(ocrParsed.amount)}{ocrParsed.amountAfn != null ? ` (${formatAFN(ocrParsed.amountAfn)})` : ''} from the photo, check it below.
+                {fa ? 'از عکس خوانده شد: ' : 'Read '}<bdi dir="ltr">{formatCurrency(ocrParsed.amount)}{ocrParsed.amountAfn != null ? ` (${formatAFN(ocrParsed.amountAfn)})` : ''}</bdi>{fa ? '، پایین بررسی کنید.' : ' from the photo, check it below.'}
               </p>
             )}
             {ocrStatus === 'empty' && (
               <p className="mt-gutter-sm font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Could not read an amount from this photo, say or type it below.
+                {t("Could not read an amount from this photo, say or type it below.")}
               </p>
             )}
             {ocrStatus === 'failed' && (
               <p className="mt-gutter-sm font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Could not read this photo, say or type the amount below.
+                {t("Could not read this photo, say or type the amount below.")}
               </p>
             )}
           </section>
@@ -414,18 +416,19 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
           {/* 2. One line of text or voice */}
           <section aria-label="One line of text or voice" className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
             <div className="flex items-center justify-between">
-              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">2. One line of text or voice</span>
-              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1 USD = {afnRate.toFixed(2)} AFN</span>
+              <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t("2. One line of text or voice")}</span>
+              <span dir="ltr" className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1 USD = {afnRate.toFixed(2)} AFN</span>
             </div>
 
             <div className="relative flex items-center">
-              <Icons.Edit className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-gutter-md pointer-events-none" />
+              <Icons.Edit className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute start-gutter-md pointer-events-none" />
               <input
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder={SR ? 'e.g. paid $500 for office rent today' : 'Type it, e.g. "paid $500 for office rent"'}
-                className="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high pl-10 pr-gutter-md py-gutter-sm min-h-12 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
+                dir="auto"
+                placeholder={fa ? 'مثلاً: paid $500 for office rent today' : SR ? 'e.g. paid $500 for office rent today' : 'Type it, e.g. "paid $500 for office rent"'}
+                className="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high ps-10 pe-gutter-md py-gutter-sm min-h-12 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
               />
             </div>
 
@@ -441,7 +444,7 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
                 }`}
               >
                 <Icons.Mic className="w-5 h-5" />
-                <span>{listening ? 'Listening... tap to stop' : 'Tap to dictate with voice'}</span>
+                <span>{t(listening ? 'Listening... tap to stop' : 'Tap to dictate with voice')}</span>
               </button>
             )}
           </section>
@@ -450,12 +453,12 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
           {previewOk && (
             <section aria-label="Detected payment summary" className="rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md border border-light-outline-variant/40 dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
               <div className="min-w-0">
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">{parsedFromPhoto ? 'Detected entry, from receipt photo' : 'Detected entry'}</span>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">{t(parsedFromPhoto ? 'Detected entry, from receipt photo' : 'Detected entry')}</span>
                 <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface block truncate">
-                  {parsed.type} · {parsed.paymentMethod} · {parsed.title}
+                  {t(parsed.type)} · {t(parsed.paymentMethod)} · {parsed.title}
                 </span>
               </div>
-              <div className="text-right tabular-nums shrink-0">
+              <div dir="ltr" className="text-end tabular-nums shrink-0">
                 <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface block">{formatCurrency(parsed.amount)}</span>
                 {parsed.amountAfn != null && (
                   <span className="font-label text-label-sm text-light-primary dark:text-dark-primary">{formatAFN(parsed.amountAfn)}</span>
@@ -472,7 +475,7 @@ window.OrganizeMe.QuickAddModal = function ({ isOpen, onClose, onSave, afnRate }
               className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-12 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
             >
               <Icons.Plus className="w-5 h-5" />
-              <span>{busy ? 'Adding...' : 'Save payment'}</span>
+              <span>{t(busy ? 'Adding...' : 'Save payment')}</span>
             </button>
           </div>
         </form>
