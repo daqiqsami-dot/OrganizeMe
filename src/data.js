@@ -1,7 +1,7 @@
 window.OrganizeMe = window.OrganizeMe || {};
 
 // Money sent to Afghanistan is tracked by type: family support, office costs and charity.
-// Colors are grouped by hue: Sister (terracotta), Office (teal), Staff Bonuses (light teal), Condo (green-gray), Burj-e Refah (violet), Charity (amber).
+// Colors are grouped by hue: Sister (terracotta), Office (teal), Staff Bonuses (light teal), Condo (green-gray), Refah Twin Tower (violet), Charity (amber).
 window.OrganizeMe.SUPPORT_TYPES = [
   { name: 'Sister - Rent', color: '#CB7D5D', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
   { name: 'Sister - Food', color: '#E0A182', bg: 'bg-[#FFDBCE] text-[#7F4025] dark:bg-[#72361B] dark:text-[#FFDBCE]' },
@@ -13,15 +13,15 @@ window.OrganizeMe.SUPPORT_TYPES = [
   { name: 'Staff Bonuses - Office Staff', color: '#2AA79B', bg: 'bg-[#C5E6E1] text-[#173532] dark:bg-[#304E4B] dark:text-[#C8E9E4]' },
   { name: 'Condo - Mortgage', color: '#466460', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
   { name: 'Condo - Renovations', color: '#6B8580', bg: 'bg-[#E0E3E1] text-[#2D3130] dark:bg-[#313635] dark:text-[#E0E3E1]' },
-  { name: 'Burj-e Refah - Payment', color: '#6D28D9', bg: 'bg-[#EDE4FB] text-[#3B1578] dark:bg-[#3D2466] dark:text-[#EDE4FB]' },
-  { name: 'Burj-e Refah - Renovations', color: '#8B5CF6', bg: 'bg-[#EDE4FB] text-[#3B1578] dark:bg-[#3D2466] dark:text-[#EDE4FB]' },
-  { name: 'Burj-e Refah - Other', color: '#A78BFA', bg: 'bg-[#EDE4FB] text-[#3B1578] dark:bg-[#3D2466] dark:text-[#EDE4FB]' },
+  { name: 'Refah Twin Tower - Payment', color: '#6D28D9', bg: 'bg-[#EDE4FB] text-[#3B1578] dark:bg-[#3D2466] dark:text-[#EDE4FB]' },
+  { name: 'Refah Twin Tower - Renovations', color: '#8B5CF6', bg: 'bg-[#EDE4FB] text-[#3B1578] dark:bg-[#3D2466] dark:text-[#EDE4FB]' },
+  { name: 'Refah Twin Tower - Other', color: '#A78BFA', bg: 'bg-[#EDE4FB] text-[#3B1578] dark:bg-[#3D2466] dark:text-[#EDE4FB]' },
   { name: 'Engagement - Mehran', color: '#BE185D', bg: 'bg-[#FCE1EC] text-[#6B0F3A] dark:bg-[#5A1A3A] dark:text-[#FCE1EC]' },
   { name: 'Charity - Poor Families', color: '#D97706', bg: 'bg-[#FDE8C8] text-[#6B4209] dark:bg-[#5A4210] dark:text-[#FDE8C8]' },
 ];
 
 // Groups: the type value is always 'Group - Item'.
-window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Staff Bonuses', 'Condo', 'Burj-e Refah', 'Engagement', 'Charity'];
+window.OrganizeMe.GROUPS = ['Sister', 'Office', 'Staff Bonuses', 'Condo', 'Refah Twin Tower', 'Engagement', 'Charity'];
 window.OrganizeMe.groupOf = (type) => String(type || '').split(' - ')[0];
 
 window.OrganizeMe.GROUP_COLORS = {
@@ -29,7 +29,7 @@ window.OrganizeMe.GROUP_COLORS = {
   Office: '#0F766E',
   'Staff Bonuses': '#2AA79B',
   Condo: '#466460',
-  'Burj-e Refah': '#6D28D9',
+  'Refah Twin Tower': '#6D28D9',
   Engagement: '#BE185D',
   Charity: '#D97706',
 };
