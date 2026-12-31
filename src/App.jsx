@@ -144,17 +144,27 @@ function App() {
   };
 
   // Apartment contract details live in the private account, not in this public code.
-  const [property, setProperty] = useState(null);
+  const [properties, setProperties] = useState({});
   const [propertyUrls, setPropertyUrls] = useState({});
   useEffect(() => {
-    if (!session?.user?.id) { setProperty(null); return; }
-    sb.auth.getUser().then(({ data }) => {
-      const p = data?.user?.user_metadata?.refah || null;
-      setProperty(p);
-      if (p) db.receiptUrls((p.docs || []).map((d) => d.path)).then(setPropertyUrls).catch(() => {});
+    if (!session?.user?.id) { setProperties({}); return; }
+    const load = () => sb.auth.getUser().then(({ data }) => {
+      const meta = data?.user?.user_metadata || {};
+      const next = { Condo: meta.condo || null, 'Refah Twin Tower': meta.refah || null };
+      setProperties(next);
+      const paths = Object.values(next).flatMap((p) => (p?.docs || []).map((d) => d.path));
+      if (paths.length) db.receiptUrls(paths).then(setPropertyUrls).catch(() => {});
     });
+    load();
+    // Document links expire after an hour, so renew them while the app stays open.
+    const t = setInterval(load, 30 * 60 * 1000);
+    return () => clearInterval(t);
   }, [session?.user?.id]);
-  const propertyPaid = entries.filter((e) => e.type === 'Refah Twin Tower - Payment').reduce((acc, e) => acc + e.amount, 0);
+  const paidFor = (type) => entries.filter((e) => e.type === type).reduce((acc, e) => acc + e.amount, 0);
+  const APARTMENTS = [
+    { group: 'Condo', name: 'Al Sheikh Tower', sub: 'Condo', fa: 'الشیخ تاور', type: 'Condo - Mortgage' },
+    { group: 'Refah Twin Tower', name: 'Refah Twin Tower', sub: '', fa: 'برج رفاه', type: 'Refah Twin Tower - Payment', monthlyNote: 'until handover' },
+  ];
 
   // Load from the cloud when signed in, and keep fresh (payments logged by Instinct show up on their own).
   useEffect(() => {
@@ -488,7 +498,7 @@ function App() {
 
         {/* Summary Cards */}
         <section aria-label="Monthly and all-time totals" className="grid grid-cols-2 lg:grid-cols-3 gap-gutter-sm lg:gap-gutter-md items-stretch">
-          <article className="col-span-2 lg:col-span-1 h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 border-light-primary dark:border-dark-primary p-gutter-md shadow-sm flex flex-col justify-between">
+          <article className="col-span-2 lg:col-span-3 h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 border-light-primary dark:border-dark-primary p-gutter-md shadow-sm flex flex-col justify-between">
             <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
               <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `Sent in ${selectedYear}, all months` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`}</h2>
               <span className="font-label text-label-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-sm py-0 rounded-full">
@@ -505,10 +515,10 @@ function App() {
             </div>
           </article>
 
-          {GROUPS.map((g) => (
+          {GROUPS.filter((g) => !APARTMENTS.some((a) => a.group === g)).map((g) => (
             <article key={g} className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
               <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}{g === 'Refah Twin Tower' && <span className="block text-label-sm" dir="rtl" lang="fa" style={{ textAlign: 'left' }}>برج رفاه</span>}</h2>
+                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}</h2>
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[g] }} aria-hidden="true"></span>
               </header>
               <div>
@@ -518,22 +528,6 @@ function App() {
                 <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
                   ≈ {formatAFN(stats.groupTotals[g] * afnRate)} {isAllMonths ? 'all months' : 'this month'}
                 </p>
-                {g === 'Refah Twin Tower' && property && (
-                  <dl className="font-body text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums mt-gutter-sm">
-                    <div>Total {formatCurrency(property.total)}</div>
-                    <div>Paid {formatCurrency(propertyPaid)}</div>
-                    <div className="font-bold">Left {formatCurrency(property.total - propertyPaid)}</div>
-                    <div>Then {formatCurrency(property.monthly)} a month until handover</div>
-                    <div className="mt-gutter-xs">{property.unit}</div>
-                    <div>{property.size}</div>
-                    <div>Contract {property.contract_date}</div>
-                    <div className="mt-gutter-xs flex flex-wrap gap-gutter-sm">
-                      {(property.docs || []).map((d) => propertyUrls[d.path] && (
-                        <a key={d.path} className="underline" href={propertyUrls[d.path]} target="_blank" rel="noopener noreferrer">{d.label}</a>
-                      ))}
-                    </div>
-                  </dl>
-                )}
               </div>
             </article>
           ))}
@@ -552,6 +546,76 @@ function App() {
               </p>
             </div>
           </article>
+        </section>
+
+        {/* Apartments */}
+        <section aria-label="My apartments" className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-start">
+          {APARTMENTS.map(({ group, name, sub, fa, type, monthlyNote }) => {
+            const p = properties[group];
+            const paid = paidFor(type);
+            const percent = p ? Math.min(100, Math.round((paid / p.total) * 100)) : 0;
+            const muted = 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+            const line = 'border-light-outline-variant/60 dark:border-dark-outline-variant';
+            const rows = p ? [
+              ['Monthly payment', `${formatCurrency(p.monthly)}${monthlyNote ? ` ${monthlyNote}` : ''}`],
+              ['Apartment', p.unit],
+              ['Size', p.size],
+              ['Contract date', p.contract_date],
+            ].filter((r) => r[1]) : [];
+            return (
+              <article key={group} data-apartment={group} className={`bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border ${line} shadow-sm overflow-hidden`}>
+                <div className="h-1.5" style={{ backgroundColor: GROUP_COLORS[group] }} aria-hidden="true"></div>
+                <div className="p-gutter-md lg:p-gutter-lg">
+                  <header className="flex items-start justify-between gap-gutter-sm">
+                    <div>
+                      <h2 className="font-headline text-headline-md">{name}</h2>
+                      {sub && <p className={`font-body text-body-md ${muted}`}>{sub}</p>}
+                    </div>
+                    <span className={`font-body text-body-lg ${muted}`} dir="rtl" lang="fa">{fa}</span>
+                  </header>
+                  {p && (
+                    <>
+                      <p className={`font-label text-label-lg ${muted} mt-gutter-md`}>Left to pay</p>
+                      <p className="font-display text-display-lg tabular-nums">{formatCurrency(p.total - paid)}</p>
+                      <div className="h-3 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-highest mt-gutter-sm overflow-hidden" role="img" aria-label={`${percent}% paid`}>
+                        <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: GROUP_COLORS[group] }}></div>
+                      </div>
+                      <p className={`font-body text-body-md ${muted} mt-gutter-xs`}>{percent}% paid</p>
+                      <dl className="grid grid-cols-2 gap-gutter-sm mt-gutter-md tabular-nums">
+                        {[['Total price', p.total], ['Paid so far', paid]].map(([label, value]) => (
+                          <div key={label} className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm">
+                            <dt className={`font-label text-label-lg ${muted}`}>{label}</dt>
+                            <dd className="font-headline text-headline-md">{formatCurrency(value)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  )}
+                  <dl className="mt-gutter-md font-body text-body-lg tabular-nums">
+                    {rows.map(([label, value]) => (
+                      <div key={label} className={`flex justify-between gap-gutter-md py-gutter-sm border-t ${line}`}>
+                        <dt className={`shrink-0 ${muted}`}>{label}</dt>
+                        <dd className="text-right font-semibold">{value}</dd>
+                      </div>
+                    ))}
+                    <div className={`flex justify-between gap-gutter-md py-gutter-sm border-t ${line}`}>
+                      <dt className={muted}>{isAllMonths ? `Sent in ${selectedYear}` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`}</dt>
+                      <dd className="text-right font-semibold">{formatCurrency(stats.groupTotals[group])}<span className={`block font-normal text-body-md ${muted}`}>≈ {formatAFN(stats.groupTotals[group] * afnRate)}</span></dd>
+                    </div>
+                  </dl>
+                  {p && (p.docs || []).length > 0 && (
+                    <div className="flex flex-col gap-gutter-sm mt-gutter-sm">
+                      {p.docs.map((d) => propertyUrls[d.path] && (
+                        <a key={d.path} className={`flex items-center justify-between min-h-12 px-gutter-md rounded-md border ${line} font-label text-title-md text-light-primary dark:text-dark-primary`} href={propertyUrls[d.path]} target="_blank" rel="noopener noreferrer">
+                          <span>{d.label}</span><span aria-hidden="true">›</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </section>
 
         {/* Converter */}
