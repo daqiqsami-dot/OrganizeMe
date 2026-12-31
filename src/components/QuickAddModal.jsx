@@ -29,6 +29,7 @@ window.OrganizeMe.parsePaymentSentence = function (text, afnRate) {
   let type;
   if (/engage|dowry|fianc/.test(lower)) type = 'Engagement - Mehran';
   else if (/\bmehran\b/.test(lower)) type = 'Sister - Mehran';
+  else if (/refah|burj/.test(lower)) type = /renovat|remodel|repair|painting|flooring/.test(lower) ? 'Burj-e Refah - Renovations' : /fee|tax|document|utilit|electric|water|furniture/.test(lower) ? 'Burj-e Refah - Other' : 'Burj-e Refah - Payment';
   else if (/mortgage/.test(lower)) type = 'Condo - Mortgage';
   else if (/renovat|remodel|repair|painting|flooring/.test(lower)) type = 'Condo - Renovations';
   else if (/electric|power|utility/.test(lower)) type = 'Office - Electricity';
