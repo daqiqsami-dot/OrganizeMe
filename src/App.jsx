@@ -21,14 +21,34 @@ const {
   QuickAddModal,
   sb,
   db,
+  t,
+  tv,
+  monthName,
 } = window.OrganizeMe;
+
+// Keeps dollar and AFN figures reading left to right inside Dari text.
+const money = (v) => <bdi dir="ltr">{formatCurrency(v)}</bdi>;
+const afs = (v) => <bdi dir="ltr">{formatAFN(v)}</bdi>;
+
+function LangSwitch({ lang, onChange }) {
+  return (
+    <div dir="ltr" role="group" aria-label="Language" className="inline-flex shrink-0 rounded-md border border-light-primary dark:border-dark-primary overflow-hidden">
+      {[['en', 'English'], ['fa', 'دری']].map(([code, label]) => (
+        <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => onChange(code)}
+          className={`min-h-10 px-gutter-md font-label text-label-lg ${lang === code ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary' : 'text-light-primary dark:text-dark-primary'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-function LoginScreen({ message }) {
+function LoginScreen({ message, lang, onLang }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -49,9 +69,10 @@ function LoginScreen({ message }) {
         onSubmit={submit}
         className="w-full max-w-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant rounded-lg p-6 shadow-sm space-y-4"
       >
+        <LangSwitch lang={lang} onChange={onLang} />
         <div>
           <h1 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">OrganizeMe</h1>
-          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sign in to see your Afghanistan expenses.</p>
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('Sign in to see your Afghanistan expenses.')}</p>
         </div>
         {message && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{message}</p>}
         <input
@@ -59,7 +80,7 @@ function LoginScreen({ message }) {
           name="email"
           autoComplete="username"
           required
-          placeholder="Email"
+          placeholder={t('Email')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
@@ -69,18 +90,18 @@ function LoginScreen({ message }) {
           name="password"
           autoComplete="current-password"
           required
-          placeholder="Password"
+          placeholder={t('Password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full px-gutter-md py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
         />
-        {error && <p className="font-body text-body-md text-light-error dark:text-dark-error">{error}</p>}
+        {error && <p className="font-body text-body-md text-light-error dark:text-dark-error">{t(error)}</p>}
         <button
           type="submit"
           disabled={busy}
           className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm min-h-12 rounded-md font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60"
         >
-          {busy ? 'Signing in...' : 'Sign in'}
+          {t(busy ? 'Signing in...' : 'Sign in')}
         </button>
       </form>
     </div>
@@ -89,6 +110,15 @@ function LoginScreen({ message }) {
 
 function App() {
   const now = new Date();
+  const [lang, setLang] = useState(window.OrganizeMe.lang);
+  window.OrganizeMe.lang = lang;
+  const fa = lang === 'fa';
+  useEffect(() => {
+    document.documentElement.lang = fa ? 'fa-AF' : 'en';
+    document.documentElement.dir = fa ? 'rtl' : 'ltr';
+    try { localStorage.setItem('organizeMe_lang', lang); } catch (e) {}
+  }, [lang]);
+  const changeLang = (code) => { window.OrganizeMe.lang = code; setLang(code); };
   const [session, setSession] = useState(undefined); // undefined = checking, null = signed out
   const [entries, setEntries] = useState([]);
   const [syncError, setSyncError] = useState('');
@@ -349,11 +379,11 @@ function App() {
         className="border-0 bg-transparent py-0 font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-0 cursor-pointer"
       >
         <option value={-1} className="dark:bg-dark-surface-container-high">
-          All months
+          {t('All months')}
         </option>
         {MONTHS.map((m, idx) => (
           <option key={m} value={idx} className="dark:bg-dark-surface-container-high">
-            {m}
+            {monthName(idx)}
           </option>
         ))}
       </select>
@@ -375,10 +405,10 @@ function App() {
   );
 
   if (session === undefined) {
-    return <div className="min-h-screen flex items-center justify-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading...</div>;
+    return <div className="min-h-screen flex items-center justify-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('Loading...')}</div>;
   }
   if (!session) {
-    return <LoginScreen />;
+    return <LoginScreen lang={lang} onLang={changeLang} />;
   }
 
   const groupChip = (g) => {
@@ -395,7 +425,7 @@ function App() {
             : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low'
         }`}
       >
-        {g}
+        {t(g)}
       </button>
     );
   };
@@ -414,10 +444,12 @@ function App() {
                 OrganizeMe
               </h1>
               <p className="hidden sm:block font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Afghanistan Support Tracker
+                {t('Afghanistan Support Tracker')}
               </p>
             </div>
           </div>
+
+          <LangSwitch lang={lang} onChange={changeLang} />
 
           <div className="flex items-center gap-gutter-sm flex-wrap justify-end">
             {/* Month / Year Selector (desktop inline) */}
@@ -430,7 +462,7 @@ function App() {
               className="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors"
             >
               <Icons.Download className="w-4 h-4" />
-              Export CSV
+              {t('Export CSV')}
             </button>
 
             <button
@@ -440,7 +472,7 @@ function App() {
               className="hidden md:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low transition-colors"
             >
               <Icons.Upload className="w-4 h-4" />
-              Import CSV
+              {t('Import CSV')}
             </button>
             <input
               ref={fileInputRef}
@@ -456,7 +488,7 @@ function App() {
               title="Sign out"
               className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors"
             >
-              Sign out
+              {t('Sign out')}
             </button>
 
             <button
@@ -474,7 +506,7 @@ function App() {
               className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-10 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity"
             >
               <Icons.Plus className="w-4 h-4" />
-              <span>Add Payment</span>
+              <span>{t('Add Payment')}</span>
             </button>
           </div>
         </div>
@@ -482,7 +514,7 @@ function App() {
         {/* Month / Year Selector (mobile strip) */}
         <div className="md:hidden border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
           <div className="max-w-[1200px] mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
-            <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Showing period</span>
+            <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('Showing period')}</span>
             {monthYearSelects('mobile')}
           </div>
         </div>
@@ -492,7 +524,7 @@ function App() {
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-page-margin lg:px-gutter-lg py-gutter-md lg:py-gutter-lg flex flex-col gap-section">
         {syncError && (
           <div className="rounded-lg border border-light-error-container dark:border-dark-error-container bg-light-error-container/60 dark:bg-dark-error-container/40 text-light-on-error-container dark:text-dark-on-error-container font-body text-body-md px-gutter-md py-gutter-sm">
-            {syncError}
+            {t(syncError)}
           </div>
         )}
 
@@ -500,33 +532,49 @@ function App() {
         <section aria-label="Monthly and all-time totals" className="grid grid-cols-2 lg:grid-cols-3 gap-gutter-sm lg:gap-gutter-md items-stretch">
           <article className="col-span-2 lg:col-span-3 h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 border-light-primary dark:border-dark-primary p-gutter-md shadow-sm flex flex-col justify-between">
             <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `Sent in ${selectedYear}, all months` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`}</h2>
+              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? (fa ? `ارسال‌شده در ${selectedYear}، همه ماه‌ها` : `Sent in ${selectedYear}, all months`) : (fa ? `ارسال‌شده در ${monthName(selectedMonth)}` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`)}</h2>
               <span className="font-label text-label-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-sm py-0 rounded-full">
-                {stats.monthCount} sent
+                {fa ? `${stats.monthCount} پرداخت` : `${stats.monthCount} sent`}
               </span>
             </header>
             <div>
               <p className="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                {formatCurrency(stats.monthTotal)}
+                {money(stats.monthTotal)}
               </p>
               <p className="font-body text-label-md text-light-primary dark:text-dark-primary tabular-nums mt-gutter-xs">
-                ≈ {formatAFN(stats.monthTotal * afnRate)}
+                ≈ {afs(stats.monthTotal * afnRate)}
               </p>
             </div>
           </article>
 
+          {APARTMENTS.map(({ group, name, fa: faName }) => {
+            const p = properties[group];
+            return (
+              <button key={group} type="button" data-left={group}
+                onClick={() => document.querySelector(`[data-apartment="${group}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                className="h-full text-start bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border-2 p-gutter-md shadow-sm flex flex-col justify-between"
+                style={{ borderColor: GROUP_COLORS[group] }}>
+                <span className="font-label text-label-lg">{fa ? faName : name}</span>
+                <span className="block mt-gutter-xs">
+                  <span className="block font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('Left to pay')}</span>
+                  <span className="block font-headline text-headline-md tabular-nums">{p ? money(p.total - paidFor(APARTMENTS.find((a) => a.group === group).type)) : '...'}</span>
+                </span>
+              </button>
+            );
+          })}
+
           {GROUPS.filter((g) => !APARTMENTS.some((a) => a.group === g)).map((g) => (
             <article key={g} className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
               <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{g}</h2>
+                <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t(g)}</h2>
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[g] }} aria-hidden="true"></span>
               </header>
               <div>
                 <p className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                  {formatCurrency(stats.groupTotals[g])}
+                  {money(stats.groupTotals[g])}
                 </p>
                 <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
-                  ≈ {formatAFN(stats.groupTotals[g] * afnRate)} {isAllMonths ? 'all months' : 'this month'}
+                  ≈ {afs(stats.groupTotals[g] * afnRate)} {isAllMonths ? (fa ? 'همه ماه‌ها' : 'all months') : (fa ? 'این ماه' : 'this month')}
                 </p>
               </div>
             </article>
@@ -534,33 +582,33 @@ function App() {
 
           <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm flex flex-col justify-between">
             <header className="flex items-center justify-between gap-gutter-xs mb-gutter-xs">
-              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sent all time</h2>
+              <h2 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('Sent all time')}</h2>
               <Icons.Repeat className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
             </header>
             <div>
               <p className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                {formatCurrency(stats.allTimeTotal)}
+                {money(stats.allTimeTotal)}
               </p>
               <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums mt-gutter-xs">
-                {stats.allTimeCount} payment{stats.allTimeCount === 1 ? '' : 's'} recorded
+                {fa ? `${stats.allTimeCount} پرداخت ثبت شده` : `${stats.allTimeCount} payment${stats.allTimeCount === 1 ? '' : 's'} recorded`}
               </p>
             </div>
           </article>
         </section>
 
         {/* Apartments */}
-        <section aria-label="My apartments" className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-start">
-          {APARTMENTS.map(({ group, name, sub, fa, type, monthlyNote }) => {
+        <section aria-label={t('My apartments')} className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-start">
+          {APARTMENTS.map(({ group, name, sub, fa: faName, type, monthlyNote }) => {
             const p = properties[group];
             const paid = paidFor(type);
             const percent = p ? Math.min(100, Math.round((paid / p.total) * 100)) : 0;
             const muted = 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
             const line = 'border-light-outline-variant/60 dark:border-dark-outline-variant';
             const rows = p ? [
-              ['Monthly payment', `${formatCurrency(p.monthly)}${monthlyNote ? ` ${monthlyNote}` : ''}`],
-              ['Apartment', p.unit],
-              ['Size', p.size],
-              ['Contract date', p.contract_date],
+              ['Monthly payment', <span>{money(p.monthly)}{monthlyNote ? ` ${t(monthlyNote)}` : ''}</span>],
+              ['Apartment', tv(p.unit)],
+              ['Size', tv(p.size)],
+              ['Contract date', tv(p.contract_date)],
             ].filter((r) => r[1]) : [];
             return (
               <article key={group} data-apartment={group} className={`bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border ${line} shadow-sm overflow-hidden`}>
@@ -568,24 +616,24 @@ function App() {
                 <div className="p-gutter-md lg:p-gutter-lg">
                   <header className="flex items-start justify-between gap-gutter-sm">
                     <div>
-                      <h2 className="font-headline text-headline-md">{name}</h2>
-                      {sub && <p className={`font-body text-body-md ${muted}`}>{sub}</p>}
+                      <h2 className="font-headline text-headline-md">{fa ? faName : name}</h2>
+                      {sub && <p className={`font-body text-body-md ${muted}`}>{t(sub)}</p>}
                     </div>
-                    <span className={`font-body text-body-lg ${muted}`} dir="rtl" lang="fa">{fa}</span>
+                    <span className={`font-body text-body-lg ${muted}`} dir="auto">{fa ? name : faName}</span>
                   </header>
                   {p && (
                     <>
-                      <p className={`font-label text-label-lg ${muted} mt-gutter-md`}>Left to pay</p>
-                      <p className="font-display text-display-lg tabular-nums">{formatCurrency(p.total - paid)}</p>
-                      <div className="h-3 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-highest mt-gutter-sm overflow-hidden" role="img" aria-label={`${percent}% paid`}>
+                      <p className={`font-label text-label-lg ${muted} mt-gutter-md`}>{t('Left to pay')}</p>
+                      <p className="font-display text-display-lg tabular-nums">{money(p.total - paid)}</p>
+                      <div className="h-3 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-highest mt-gutter-sm overflow-hidden" role="img" aria-label={fa ? `${percent}٪ پرداخت شده` : `${percent}% paid`}>
                         <div className="h-full rounded-full" style={{ width: `${percent}%`, backgroundColor: GROUP_COLORS[group] }}></div>
                       </div>
-                      <p className={`font-body text-body-md ${muted} mt-gutter-xs`}>{percent}% paid</p>
+                      <p className={`font-body text-body-md ${muted} mt-gutter-xs`}>{fa ? `${percent}٪ پرداخت شده` : `${percent}% paid`}</p>
                       <dl className="grid grid-cols-2 gap-gutter-sm mt-gutter-md tabular-nums">
                         {[['Total price', p.total], ['Paid so far', paid]].map(([label, value]) => (
                           <div key={label} className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm">
-                            <dt className={`font-label text-label-lg ${muted}`}>{label}</dt>
-                            <dd className="font-headline text-headline-md">{formatCurrency(value)}</dd>
+                            <dt className={`font-label text-label-lg ${muted}`}>{t(label)}</dt>
+                            <dd className="font-headline text-headline-md">{money(value)}</dd>
                           </div>
                         ))}
                       </dl>
@@ -594,20 +642,20 @@ function App() {
                   <dl className="mt-gutter-md font-body text-body-lg tabular-nums">
                     {rows.map(([label, value]) => (
                       <div key={label} className={`flex justify-between gap-gutter-md py-gutter-sm border-t ${line}`}>
-                        <dt className={`shrink-0 ${muted}`}>{label}</dt>
-                        <dd className="text-right font-semibold">{value}</dd>
+                        <dt className={`shrink-0 ${muted}`}>{t(label)}</dt>
+                        <dd className="text-end font-semibold">{value}</dd>
                       </div>
                     ))}
                     <div className={`flex justify-between gap-gutter-md py-gutter-sm border-t ${line}`}>
-                      <dt className={muted}>{isAllMonths ? `Sent in ${selectedYear}` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`}</dt>
-                      <dd className="text-right font-semibold">{formatCurrency(stats.groupTotals[group])}<span className={`block font-normal text-body-md ${muted}`}>≈ {formatAFN(stats.groupTotals[group] * afnRate)}</span></dd>
+                      <dt className={muted}>{isAllMonths ? (fa ? `ارسال‌شده در ${selectedYear}` : `Sent in ${selectedYear}`) : (fa ? `ارسال‌شده در ${monthName(selectedMonth)}` : `Sent in ${MONTHS[selectedMonth].slice(0, 3)}`)}</dt>
+                      <dd className="text-end font-semibold">{money(stats.groupTotals[group])}<span className={`block font-normal text-body-md ${muted}`}>≈ {afs(stats.groupTotals[group] * afnRate)}</span></dd>
                     </div>
                   </dl>
                   {p && (p.docs || []).length > 0 && (
                     <div className="flex flex-col gap-gutter-sm mt-gutter-sm">
                       {p.docs.map((d) => propertyUrls[d.path] && (
                         <a key={d.path} className={`flex items-center justify-between min-h-12 px-gutter-md rounded-md border ${line} font-label text-title-md text-light-primary dark:text-dark-primary`} href={propertyUrls[d.path]} target="_blank" rel="noopener noreferrer">
-                          <span>{d.label}</span><span aria-hidden="true">›</span>
+                          <span>{tv(d.label)}</span><span aria-hidden="true">{fa ? '‹' : '›'}</span>
                         </a>
                       ))}
                     </div>
@@ -627,8 +675,8 @@ function App() {
         <section aria-label="Spending analytics" className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
           <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm">
             <header className="flex items-center justify-between mb-gutter-md">
-              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Spending by category</h2>
-              <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `All months ${selectedYear}` : `${MONTHS[selectedMonth]} ${selectedYear}`}</span>
+              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{t('Spending by category')}</h2>
+              <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{isAllMonths ? `${t('All months')} ${selectedYear}` : `${monthName(selectedMonth)} ${selectedYear}`}</span>
             </header>
             <CategoryDonutChart
               expenses={chartEntries}
@@ -639,7 +687,7 @@ function App() {
 
           <article className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md lg:p-gutter-lg shadow-sm">
             <header className="flex items-center justify-between mb-gutter-md">
-              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{isAllMonths ? 'Monthly Sending Trend' : 'Daily Sending Trend'}</h2>
+              <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{t(isAllMonths ? 'Monthly Sending Trend' : 'Daily Sending Trend')}</h2>
             </header>
             <DailyTrendBarChart
               expenses={monthlyEntries}
@@ -651,13 +699,13 @@ function App() {
         </section>
 
         {/* Support Ledger */}
-        <section aria-label="Support Ledger" className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-sm overflow-hidden">
+        <section aria-label={t('Support Ledger')} className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant shadow-sm overflow-hidden">
           <div className="p-gutter-md lg:p-gutter-lg border-b border-light-outline-variant/40 dark:border-dark-outline-variant space-y-gutter-md">
             <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div>
-                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Support Ledger</h2>
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">{t('Support Ledger')}</h2>
                 <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Showing {filteredEntries.length} of {monthlyEntries.length} payments {isAllMonths ? `across all of ${selectedYear}` : `in ${MONTHS[selectedMonth]}`}
+                  {fa ? `نمایش ${filteredEntries.length} از ${monthlyEntries.length} پرداخت در ${isAllMonths ? selectedYear : monthName(selectedMonth)}` : `Showing ${filteredEntries.length} of ${monthlyEntries.length} payments ${isAllMonths ? `across all of ${selectedYear}` : `in ${MONTHS[selectedMonth]}`}`}
                 </p>
               </div>
             </div>
@@ -674,20 +722,20 @@ function App() {
                     : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low'
                 }`}
               >
-                All
+                {t('All')}
               </button>
               {GROUPS.map(groupChip)}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
               <div className="relative">
-                <Icons.Search className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
+                <Icons.Search className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute start-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search title or notes..."
+                  placeholder={t('Search title or notes...')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
+                  className="w-full ps-9 pe-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
               </div>
 
@@ -697,13 +745,13 @@ function App() {
                 onChange={(e) => setFilterType(e.target.value)}
                 className="px-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
               >
-                <option value="All">All Types</option>
+                <option value="All">{t('All Types')}</option>
                 {GROUPS.map((g) => (
-                  <optgroup key={g} label={g}>
-                    <option value={'group:' + g}>All {g}</option>
+                  <optgroup key={g} label={t(g)}>
+                    <option value={'group:' + g}>{fa ? `همه ${t(g)}` : `All ${g}`}</option>
                     {SUPPORT_TYPES.filter((t) => t.name.startsWith(g + ' - ')).map((t) => (
                       <option key={t.name} value={t.name}>
-                        {t.name.slice(g.length + 3)}
+                        {window.OrganizeMe.t(t.name).split(' - ').slice(1).join(' - ')}
                       </option>
                     ))}
                   </optgroup>
@@ -716,16 +764,16 @@ function App() {
                 onChange={(e) => setFilterRecurring(e.target.value)}
                 className="px-3 py-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/50 dark:bg-dark-surface-container-high font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
               >
-                <option value="All">Monthly + One-time</option>
-                <option value="Monthly">Monthly Only</option>
-                <option value="One-time">One-time Only</option>
+                <option value="All">{t('Monthly + One-time')}</option>
+                <option value="Monthly">{t('Monthly Only')}</option>
+                <option value="One-time">{t('One-time Only')}</option>
               </select>
             </div>
           </div>
 
           {filteredEntries.length === 0 ? (
             <div className="p-12 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {isAllMonths ? `No payments logged for ${selectedYear} yet.` : `No payments logged for ${MONTHS[selectedMonth]} yet.`} Use "Add Payment" to record the money you send.
+              {fa ? `هنوز پرداختی برای ${isAllMonths ? selectedYear : monthName(selectedMonth)} ثبت نشده است. برای ثبت، «ثبت پرداخت» را بزنید.` : `${isAllMonths ? `No payments logged for ${selectedYear} yet.` : `No payments logged for ${MONTHS[selectedMonth]} yet.`} Use "Add Payment" to record the money you send.`}
             </div>
           ) : (
             <>
@@ -735,28 +783,28 @@ function App() {
                   <article key={entry.id} className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant p-gutter-md shadow-sm">
                     <div className="flex items-start gap-gutter-sm mb-gutter-sm">
                       {entry.receiptPath && receiptUrls[entry.receiptPath] && (
-                        <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title="Open receipt" aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
+                        <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title={t('Open receipt')} aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
                           <img src={receiptUrls[entry.receiptPath]} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; ev.currentTarget.parentNode.insertAdjacentText('beforeend', '📎'); }} className="w-12 h-12 object-cover rounded border border-light-outline-variant/40" />
                         </a>
                       )}
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">{entry.title}</h3>
+                        <h3 dir="auto" className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">{entry.title}</h3>
                         <p className="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                          {entry.date} · {entry.paymentMethod}
-                          {entry.isRecurring && ' · Monthly'}
+                          <bdi dir="ltr">{entry.date}</bdi> · {t(entry.paymentMethod)}
+                          {entry.isRecurring && ` · ${t('Monthly')}`}
                         </p>
                         {entry.notes && (
-                          <p className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">{entry.notes}</p>
+                          <p dir="auto" className="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">{entry.notes}</p>
                         )}
                       </div>
-                      <div className="text-right shrink-0">
-                        <p className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{formatCurrency(entry.amount)}</p>
-                        <p className="font-body text-label-sm text-light-primary dark:text-dark-primary tabular-nums">≈ {formatAFN(entryAfn(entry))}</p>
+                      <div className="text-end shrink-0">
+                        <p className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">{money(entry.amount)}</p>
+                        <p className="font-body text-label-sm text-light-primary dark:text-dark-primary tabular-nums">≈ {afs(entryAfn(entry))}</p>
                       </div>
                     </div>
                     <footer className="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant/40 dark:border-dark-outline-variant">
                       <span className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${getTypeStyle(entry.type)}`}>
-                        {entry.type}
+                        {t(entry.type)}
                       </span>
                       <div className="flex items-center gap-gutter-xs">
                         <button
@@ -786,15 +834,15 @@ function App() {
 
               {/* Desktop ledger table */}
               <div className="hidden lg:block overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-start border-collapse">
                   <thead>
                     <tr className="border-b border-light-outline-variant/40 dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
-                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Date</th>
-                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Title</th>
-                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Type</th>
-                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide">Sent via</th>
-                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-right">Amount</th>
-                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-right">Actions</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-start">{t('Date')}</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-start">{t('Title')}</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-start">{t('Type')}</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-start">{t('Sent via')}</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-end">{t('Amount')}</th>
+                      <th className="py-gutter-sm px-gutter-lg font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wide text-end">{t('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-light-outline-variant/30 dark:divide-dark-outline-variant font-body text-body-md">
@@ -806,7 +854,7 @@ function App() {
                         <td className="py-3.5 px-gutter-lg">
                           <div className="flex items-center gap-2 flex-wrap">
                             {entry.receiptPath && receiptUrls[entry.receiptPath] && (
-                              <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title="Open receipt" aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
+                              <a href={receiptUrls[entry.receiptPath]} target="_blank" rel="noopener noreferrer" title={t('Open receipt')} aria-label={`Open receipt for ${entry.title}`} className="shrink-0">
                                 <img src={receiptUrls[entry.receiptPath]} alt="" onError={(ev) => { ev.currentTarget.style.display = 'none'; ev.currentTarget.parentNode.insertAdjacentText('beforeend', '📎'); }} className="w-9 h-9 object-cover rounded border border-light-outline-variant/40" />
                               </a>
                             )}
@@ -814,7 +862,7 @@ function App() {
                             {entry.isRecurring && (
                               <span className="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">
                                 <Icons.Repeat className="w-2.5 h-2.5" />
-                                Monthly
+                                {t('Monthly')}
                               </span>
                             )}
                           </div>
@@ -826,21 +874,21 @@ function App() {
                         </td>
                         <td className="py-3.5 px-gutter-lg whitespace-nowrap">
                           <span className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${getTypeStyle(entry.type)}`}>
-                            {entry.type}
+                            {t(entry.type)}
                           </span>
                         </td>
                         <td className="py-3.5 px-gutter-lg whitespace-nowrap font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          {entry.paymentMethod}
+                          {t(entry.paymentMethod)}
                         </td>
-                        <td className="py-3.5 px-gutter-lg whitespace-nowrap text-right">
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap text-end">
                           <div className="font-headline text-title-md tabular-nums text-light-on-surface dark:text-dark-on-surface">
-                            {formatCurrency(entry.amount)}
+                            {money(entry.amount)}
                           </div>
                           <div className="font-body text-label-sm text-light-primary dark:text-dark-primary tabular-nums">
-                            ≈ {formatAFN(entryAfn(entry))}
+                            ≈ {afs(entryAfn(entry))}
                           </div>
                         </td>
-                        <td className="py-3.5 px-gutter-lg whitespace-nowrap text-right">
+                        <td className="py-3.5 px-gutter-lg whitespace-nowrap text-end">
                           <div className="inline-flex items-center gap-gutter-xs">
                             <button
                               type="button"
