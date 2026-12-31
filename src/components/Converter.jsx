@@ -2,6 +2,8 @@ window.OrganizeMe = window.OrganizeMe || {};
 
 window.OrganizeMe.CurrencyConverter = function ({ rate, rateUpdatedAt, rateLive }) {
   const { formatCurrency, formatAFN, Icons } = window.OrganizeMe;
+  const t = window.OrganizeMe.t;
+  const fa = window.OrganizeMe.lang === 'fa';
 
   const [usd, setUsd] = React.useState('100');
   const [afn, setAfn] = React.useState(() => String(Math.round(100 * rate)));
@@ -48,17 +50,17 @@ window.OrganizeMe.CurrencyConverter = function ({ rate, rateUpdatedAt, rateLive 
           <Icons.Swap className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">USD to AFN Converter</h2>
+          <h2 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">{t('USD to AFN Converter')}</h2>
           <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-            1 USD = {rate.toFixed(2)} AFN · {rateLive ? 'Live rate' : 'Offline estimate'}
-            {updatedLabel ? ` · ${updatedLabel}` : ''}
+            <bdi dir="ltr">1 USD = {rate.toFixed(2)} AFN</bdi> · {t(rateLive ? 'Live rate' : 'Offline estimate')}
+            {updatedLabel ? <span> · <bdi dir="ltr">{updatedLabel}</bdi></span> : ''}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-gutter-sm items-end">
         <label className="flex flex-col gap-gutter-xs w-full">
-          <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">US Dollars (USD)</span>
+          <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('US Dollars (USD)')}</span>
           <input
             type="number"
             min="0"
@@ -75,7 +77,7 @@ window.OrganizeMe.CurrencyConverter = function ({ rate, rateUpdatedAt, rateLive 
         </div>
 
         <label className="flex flex-col gap-gutter-xs w-full">
-          <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Afghan Afghani (AFN)</span>
+          <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{t('Afghan Afghani (AFN)')}</span>
           <input
             type="number"
             min="0"
