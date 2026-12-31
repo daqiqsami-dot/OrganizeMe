@@ -2,6 +2,7 @@ window.OrganizeMe = window.OrganizeMe || {};
 
 window.OrganizeMe.CategoryDonutChart = function ({ expenses, categories, formatCurrency }) {
   const [hovered, setHovered] = React.useState(null);
+  const t = window.OrganizeMe.t;
 
   const totals = categories
     .map((cat) => {
@@ -18,7 +19,7 @@ window.OrganizeMe.CategoryDonutChart = function ({ expenses, categories, formatC
   if (grandTotal === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        No expenses recorded for this period.
+        {t('No expenses recorded for this period.')}
       </div>
     );
   }
@@ -70,15 +71,15 @@ window.OrganizeMe.CategoryDonutChart = function ({ expenses, categories, formatC
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
           <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate max-w-[100px]">
-            {activeItem ? activeItem.name : 'Total'}
+            {t(activeItem ? activeItem.name : 'Total')}
           </span>
           <span className="font-headline text-title-md tabular-nums text-light-on-surface dark:text-dark-on-surface">
-            {formatCurrency(activeItem ? activeItem.value : grandTotal)}
+            <bdi dir="ltr">{formatCurrency(activeItem ? activeItem.value : grandTotal)}</bdi>
           </span>
         </div>
       </div>
 
-      <ul className="flex-1 w-full flex flex-col gap-gutter-sm max-h-56 overflow-y-auto pr-1">
+      <ul className="flex-1 w-full flex flex-col gap-gutter-sm max-h-56 overflow-y-auto pe-1">
         {segments.map((seg) => (
           <li
             key={seg.name}
@@ -90,10 +91,10 @@ window.OrganizeMe.CategoryDonutChart = function ({ expenses, categories, formatC
           >
             <div className="flex items-center gap-gutter-sm min-w-0">
               <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: seg.color }} />
-              <span className="truncate font-body text-body-md text-light-on-surface dark:text-dark-on-surface">{seg.name}</span>
+              <span className="truncate font-body text-body-md text-light-on-surface dark:text-dark-on-surface">{t(seg.name)}</span>
             </div>
             <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0">
-              {Math.round(seg.percent * 100)}% · {formatCurrency(seg.value)}
+              <bdi dir="ltr">{Math.round(seg.percent * 100)}% · {formatCurrency(seg.value)}</bdi>
             </span>
           </li>
         ))}
@@ -104,6 +105,7 @@ window.OrganizeMe.CategoryDonutChart = function ({ expenses, categories, formatC
 
 window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, formatCurrency }) {
   const [hoveredDay, setHoveredDay] = React.useState(null);
+  const fa = window.OrganizeMe.lang === 'fa';
 
   const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const allMonths = !Number.isInteger(month) || month < 0 || month > 11;
@@ -111,7 +113,7 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
   const dailyTotals = Array.from({ length: daysInMonth }, (_, idx) => {
     const dayNum = idx + 1;
     const dayStr = allMonths
-      ? `${MONTH_SHORT[idx]} ${year}`
+      ? `${fa ? window.OrganizeMe.monthName(idx) : MONTH_SHORT[idx]} ${year}`
       : `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
     const total = expenses
       .filter((e) => (allMonths ? e.date.startsWith(`${year}-${String(idx + 1).padStart(2, '0')}`) : e.date === dayStr))
@@ -125,7 +127,7 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
   if (!hasAny) {
     return (
       <div className="flex flex-col items-center justify-center h-64 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        No spending data for this {allMonths ? 'year' : 'month'}.
+        {fa ? `برای این ${allMonths ? 'سال' : 'ماه'} معلوماتی نیست.` : `No spending data for this ${allMonths ? 'year' : 'month'}.`}
       </div>
     );
   }
@@ -137,10 +139,10 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
       <div className="h-6 flex items-center justify-end">
         {active ? (
           <span className="px-gutter-sm py-gutter-xs rounded-md bg-[#2D3130] text-[#EEF1F0] dark:bg-[#E0E3E1] dark:text-[#2D3130] font-label text-label-md tabular-nums">
-            {active.date}: {formatCurrency(active.total)}
+            {active.date}: <bdi dir="ltr">{formatCurrency(active.total)}</bdi>
           </span>
         ) : (
-          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hover a bar to inspect {allMonths ? 'monthly' : 'daily'} total</span>
+          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{fa ? `برای دیدن مجموع ${allMonths ? 'ماهانه' : 'روزانه'} روی ستون بزنید` : `Hover a bar to inspect ${allMonths ? 'monthly' : 'daily'} total`}</span>
         )}
       </div>
 
@@ -173,9 +175,9 @@ window.OrganizeMe.DailyTrendBarChart = function ({ expenses, year, month, format
       <div className="flex justify-between font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant pt-gutter-xs px-gutter-xs tabular-nums">
         {allMonths ? (
           <>
-            <span>Jan</span>
-            <span>Jun</span>
-            <span>Dec</span>
+            <span>{fa ? window.OrganizeMe.monthName(0) : 'Jan'}</span>
+            <span>{fa ? window.OrganizeMe.monthName(5) : 'Jun'}</span>
+            <span>{fa ? window.OrganizeMe.monthName(11) : 'Dec'}</span>
           </>
         ) : (
           <>
